@@ -1,177 +1,180 @@
 # DOODLE SHOOTER
 
-Run & gun 2D de plataformas con scroll lateral y bullet hell ligero, con estética de **garabato en cuaderno**:
-papel cuadriculado, trazos de lápiz que tiemblan a 8 fps y colores planos de marcador. Humor y parodia
-(siempre con nombres alterados y personajes ficticios), inspirado en el clásico *Doodle Army*.
+2D side-scrolling run & gun platformer with light bullet hell, with a **notebook doodle** look:
+graph paper, pencil strokes that wobble at 8 fps and flat marker colors. Humor and parody
+(always with altered names and fictional characters), inspired by the classic *Doodle Army*.
 
-- Motor: **Godot 4.3 o superior** (probado en el diseño con 4.7), versión estándar con **GDScript** (no la de .NET).
-- Plataformas objetivo: **Windows, Linux, Android e iOS**.
-- Todo el arte y el audio es **procedural** (sin archivos externos).
+- Engine: **Godot 4.3 or newer** (tested in the design with 4.7), standard version with **GDScript** (not the .NET one).
+- Target platforms: **Windows, Linux, Android and iOS**.
+- All art and audio is **procedural** (no external files).
 
-> **Estado honesto:** el proyecto se escribió sin poder ejecutarlo en Godot. Los autotests y revisiones estáticas
-> pasan, pero **no se ha jugado**. Espera encontrar algún error de parseo o de tipos al abrirlo (Godot 4.7 es más
-> estricto que 4.3) y ajustes de equilibrio. Ver "Pendientes y cosas sin probar" al final.
+> **Honest status:** the project was written without being able to run it in Godot. The self-tests and static reviews
+> pass, but **it has not been played**. Expect to find some parse or type errors when opening it (Godot 4.7 is stricter
+> than 4.3) and balance tweaks. See "Pending and untested items" at the end.
 
-## Cómo abrir y ejecutar
+## How to open and run
 
-1. Descomprime el ZIP y deja la carpeta en un sitio fijo.
-2. Abre Godot -> **Importar** -> selecciona `project.godot` -> **Importar y editar**.
-3. Pulsa **F5**. La primera vez Godot importa los recursos y tarda unos segundos.
-4. Menú principal -> **Historia** -> nivel **1-1** (al completarlo se desbloquea el 1-2).
+1. Unzip the ZIP and leave the folder somewhere permanent.
+2. Open Godot -> **Import** -> select `project.godot` -> **Import & Edit**.
+3. Press **F5**. The first time Godot imports the resources and takes a few seconds.
+4. Main menu -> **Story** -> level **1-1** (completing it unlocks 1-2).
 
-En compilaciones de **depuración** (como al ejecutar desde el editor) el menú principal añade:
-- **Arena de pruebas:** terreno con las 13 armas, muñecos, enemigos, powerups y vehículos.
-- **Diagnóstico:** autoprueba de ~16 comprobaciones (componentes, armas, enemigos, jefe...). También se imprime en la consola.
-- **Jefe: Anton Chigurr:** entra directo al nivel 1-6.
+In **debug** builds (such as when running from the editor) the main menu adds:
+- **Test arena:** terrain with all 13 weapons, dummies, enemies, powerups and vehicles.
+- **Diagnostics:** self-test of ~16 checks (components, weapons, enemies, boss...). It is also printed to the console.
+- **Boss: Anton Chigurr:** jumps straight into level 1-6.
 
-Si Godot muestra errores en rojo, cópialos tal cual: casi siempre son de una sola línea y fáciles de corregir.
+If Godot shows errors in red, copy them as-is: they are almost always one-liners and easy to fix.
 
-## Controles
+## Controls
 
-| Acción | Teclado y ratón | Mando | Táctil |
+| Action | Keyboard and mouse | Gamepad | Touch |
 |---|---|---|---|
-| Mover | A / D (o flechas) | Stick izquierdo | Joystick izquierdo |
-| Saltar | Espacio / W | A | Botón SALTO |
-| Agacharse | S (o flecha abajo) | Stick abajo | Joystick izquierdo hacia abajo |
-| Dash (invulnerable un instante) | Mayúsculas | B | Botón DASH |
-| Apuntar | Ratón | Stick derecho | Joystick derecho |
-| Disparar | Clic izquierdo | Gatillo derecho | Joystick derecho (más allá de la zona muerta) |
-| Lanzar granada / molotov | G o clic derecho | Gatillo izquierdo | Botón LANZAR |
-| Recargar | R | X | Botón R |
-| Cambiar de arma | Q | Y | Botón ARMA |
-| Interactuar (recoger, subir/bajar de vehículo) | E | Start/Botón 9 | Botón E |
-| Pausa | Esc | Select/Botón 6 | Botón Pausa del HUD / botón Atrás de Android |
+| Move | A / D (or arrows) | Left stick | Left joystick |
+| Jump | Space / W | A | JUMP button |
+| Crouch | S (or down arrow) | Stick down | Left joystick down |
+| Dash (briefly invulnerable) | Shift | B | DASH button |
+| Aim | Mouse | Right stick | Right joystick |
+| Shoot | Left click | Right trigger | Right joystick (past the dead zone) |
+| Throw grenade / molotov | G or right click | Left trigger | THROW button |
+| Reload | R | X | R button |
+| Swap weapon | Q | Y | WEAPON button |
+| Interact (pick up, enter/exit vehicle) | E | Start/Button 9 | E button |
+| Pause | Esc | Select/Button 6 | HUD Pause button / Android Back button |
 
-**Arena de pruebas (solo depuración):** 1-4 cambian de skin, 5 activa el doble salto, 6 y 7 crean un jeep o una avioneta,
-T reaparece a los enemigos.
+**Test arena (debug only):** 1-4 switch skin, 5 toggles double jump, 6 and 7 spawn a jeep or a plane,
+T respawns the enemies.
 
-**Controles táctiles:** los joysticks son flotantes (aparecen donde pones el dedo) y se pueden usar varios dedos a la vez.
-Aparecen solos en móvil. En Opciones puedes elegir *Automático / Siempre visibles / Ocultos*, la opacidad y el tamaño.
-En escritorio, con "Siempre visibles", el ratón actúa como un dedo para probarlos.
+**Touch controls:** the joysticks are floating (they appear where you put your finger) and several fingers can be used at once.
+They appear automatically on mobile. In Options you can choose *Automatic / Always visible / Hidden*, the opacity and the size.
+On desktop, with "Always visible", the mouse acts as a finger so you can test them.
 
-## Qué incluye
+## What is included
 
-### Modo Historia
-Mundo 1 -> Capítulo 1 **"Pulp Friction"** (parodia de Pulp Fiction), 6 niveles:
+### Story mode
+World 1 -> Chapter 1 **"Pulp Friction"** (parody of Pulp Fiction), 6 levels:
 
-| Nivel | Título | Estado |
+| Level | Title | Status |
 |---|---|---|
-| 1-1 | Callejón del Maletín | **Jugable.** Tutorial implícito con carteles, Matón, Escopetero, powerup. |
-| 1-2 | Autopista Garabato | **Jugable.** Jeep, avioneta, fosos, Francotirador, Pesado, Dron, Lanzagranadas, Kamikaze, Pirómano, mini-jefe opcional. |
-| 1-3 a 1-5 | Hamburguesas Peligrosas, Sótano de los Trajes, Concurso de Baile | Esqueletos ("próximamente"). |
-| 1-6 | Anton Chigurr | **Jugable** (jefe final con moneda cara/cruz). Exige completar el 1-5, así que solo se entra por el atajo de depuración. |
+| 1-1 | Briefcase Alley | **Playable.** Implicit tutorial with signs, Basic Thug, Shotgunner, powerup. |
+| 1-2 | Doodle Highway | **Playable.** Jeep, plane, pits, Sniper, Heavy, Drone, Grenadier, Kamikaze, Pyromaniac, optional mini-boss. |
+| 1-3 to 1-5 | Dangerous Burgers, Suit Basement, Dance Contest | Skeletons ("coming soon"). |
+| 1-6 | Anton Chigurr | **Playable** (final boss with heads/tails coin). Requires completing 1-5, so it can only be entered through the debug shortcut. |
 
-Cada nivel: cámara con límites y suavizado, parallax de papel, checkpoints, monedas, medidor de progreso, pantalla de victoria
-con **estrellas** (tiempo, daño recibido y monedas) y pantalla de Game Over con reintento desde el último checkpoint.
-Al morir se conserva la mitad de las monedas de la partida.
+Each level: camera with limits and smoothing, paper parallax, checkpoints, coins, progress meter, victory screen
+with **stars** (time, damage taken and coins) and Game Over screen with retry from the last checkpoint.
+On death, half of the run's coins are kept.
 
-### Armas (13) — `data/default_data.gd`
-Beretta (munición infinita), Uzi, MP5, AR-15 (ráfaga), AK-47, FAL, SCAR-L, M249, Minigun (giro previo y te frena),
-Lanzacohetes (explosión de área con humo), Lanzallamas (quemadura), Granada (arco y mecha) y Molotov (zona de fuego).
-Tres slots: primaria, secundaria y arrojadiza. Cada arma tiene su sprite doodle reconocible por la silueta.
+### Weapons (13) — `data/default_data.gd`
+Beretta (infinite ammo), Uzi, MP5, AR-15 (burst), AK-47, FAL, SCAR-L, M249, Minigun (spin-up and slows you down),
+Rocket Launcher (area explosion with smoke), Flamethrower (burn), Grenade (arc and fuse) and Molotov (fire zone).
+Three slots: primary, secondary and throwable. Each weapon has its own doodle sprite, recognizable by its silhouette.
 
-### Enemigos (8 + mini-jefe) — patrón de ataque por tipo
-Matón Básico, Francotirador (láser de aviso), Escopetero (cono), Pesado (armadura: resiste balas, débil a explosivos),
-Lanzagranadas (marca el impacto), Dron (anillo y espiral), Kamikaze, Pirómano (resiste fuego, débil a explosiones).
-Los patrones de bullet hell son: ráfaga dirigida, abanico, anillo, espiral, lluvia y ondas (`BulletPattern`).
+### Enemies (8 + mini-boss) — attack pattern per type
+Basic Thug, Sniper (warning laser), Shotgunner (cone), Heavy (armor: resists bullets, weak to explosives),
+Grenadier (marks the impact), Drone (ring and spiral), Kamikaze, Pyromaniac (resists fire, weak to explosions).
+The bullet hell patterns are: aimed burst, fan, ring, spiral, rain and waves (`BulletPattern`).
 
 ### Powerups (9)
-Escudo de papel, Cadencia doble, Daño x2, Velocidad y super salto, Imán de monedas, Munición infinita, Tiempo lento,
-Invencibilidad y Doble salto. Se apilan si son distintos y se ven en el HUD con su temporizador.
+Paper Shield, Double Fire Rate, Double Damage, Speed & Super Jump, Coin Magnet, Infinite Ammo, Slow Time,
+Invincibility and Double Jump. They stack if they are different and show in the HUD with their timer.
 
-### Vehículos (2)
-Jeep Garabato (torreta apuntable, embiste) y Avioneta de Papel (vuelo libre, ametralladora frontal).
+### Vehicles (2)
+Doodle Jeep (aimable turret, rams) and Paper Plane (free flight, front machine gun).
 
-### Jefe: Anton Chigurr
-Parodia satírica con nombre alterado. Una **moneda** decide el ataque (CARA = patrón A, CRUZ = patrón B), con aviso visual
-antes de disparar, 3 fases, diálogos cómicos y derrota exagerada.
+### Boss: Anton Chigurr
+Satirical parody with an altered name. A **coin** decides the attack (HEADS = pattern A, TAILS = pattern B), with a visual warning
+before firing, 3 phases, comic dialogues and an exaggerated defeat.
 
-### Interfaz
-Menú principal, selección de capítulo/nivel con candados y estrellas, Opciones (volúmenes, controles táctiles, hitbox,
-sacudida, borrar progreso), Personalización (skins y arma inicial con vista previa; se compran con monedas), HUD, pausa,
-victoria y Game Over. Si añades `res://assets/fonts/handwritten.ttf`, la interfaz usa esa fuente manuscrita automáticamente.
+### Interface
+Main menu, chapter/level select with locks and stars, Options (volumes, touch controls, hitbox,
+shake, erase progress), Customization (skins and starting weapon with preview; bought with coins), HUD, pause,
+victory and Game Over. If you add `res://assets/fonts/handwritten.ttf`, the interface uses that handwritten font automatically.
 
-## Exportar
+## Export
 
-En el editor: **Proyecto -> Exportar** (descarga antes las *export templates* en Editor -> Administrar plantillas de exportación).
-Excluye la carpeta `tools/` en la pestaña *Recursos*.
+In the editor: **Project -> Export** (first download the *export templates* in Editor -> Manage Export Templates).
+Exclude the `tools/` folder in the *Resources* tab.
 
-- **Windows / Linux:** añade el preset correspondiente y exporta.
-- **Android:** instala JDK 17 y el Android SDK, configúralos en *Editor Settings -> Export -> Android* y añade un preset Android.
-  Orientación horizontal ya forzada en `project.godot`. El botón Atrás abre la pausa (`quit_on_go_back = false`).
-- **iOS:** requiere macOS con Xcode. Godot genera un proyecto Xcode que compilas y firmas allí. El botón "Salir" se oculta solo.
-- Renderer: **Compatibility** (`gl_compatibility`) en todas las plataformas, sin exigir Vulkan.
+- **Windows / Linux:** add the matching preset and export.
+- **Android:** install JDK 17 and the Android SDK, configure them in *Editor Settings -> Export -> Android* and add an Android preset.
+  Landscape orientation is already forced in `project.godot`. The Back button opens the pause menu (`quit_on_go_back = false`).
+- **iOS:** requires macOS with Xcode. Godot generates an Xcode project that you build and sign there. The "Quit" button hides itself.
+- Renderer: **Compatibility** (`gl_compatibility`) on all platforms, with no Vulkan requirement.
 
-## Guía de extensión
+## Extension guide
 
-Detalles de arquitectura y convenciones en `docs/ARQUITECTURA.md`.
+Architecture details and conventions are in `docs/ARCHITECTURE.md`. Code, ids, comments and docs are all in English.
 
-### Añadir un arma
-1. Añade una fila en `_add_weapons()` de `data/default_data.gd` (daño, cadencia, cargador, modo de disparo, etc.).
-2. Dibuja su sprite: una función `_mi_arma()` en `common/doodle/doodle_shapes.gd`, su entrada en el `match` de
-   `draw_weapon()` y su ancho en `NATURAL_WIDTH`. El origen del dibujo es la **mano** y el arma apunta a +X.
-3. Opcional: ponla en el expositor de `levels/test_arena.gd` (`RACK_WEAPONS`) o en un nivel con `add_weapon(&"id", x)`.
-4. Para venderla en Personalización basta con darle `price > 0`.
+### Add a weapon
+1. Add a row in `_add_weapons()` of `data/default_data.gd` (damage, fire rate, magazine, fire mode, etc.).
+2. Draw its sprite: a `_my_weapon()` function in `common/doodle/doodle_shapes.gd`, its entry in the `match` of
+   `draw_weapon()` and its width in `NATURAL_WIDTH`. The drawing origin is the **hand** and the weapon points toward +X.
+3. Optional: put it on the rack in `levels/test_arena.gd` (`RACK_WEAPONS`) or in a level with `add_weapon(&"id", x)`.
+4. To sell it in Customization, just give it `price > 0`.
 
-### Añadir un enemigo
-1. Fila en `_add_enemies()` (vida, velocidad, rangos, resistencias, botín, `patterns` y `weapon`).
-2. Si necesita comportamiento nuevo: clase en `actors/enemies/variants/` que extienda `BaseEnemy` y sobrescriba
+### Add an enemy
+1. Row in `_add_enemies()` (health, speed, ranges, resistances, loot, `patterns` and `weapon`).
+2. If it needs new behavior: a class in `actors/enemies/variants/` that extends `BaseEnemy` and overrides
    `_draw_accessories`, `alert_move`, `patrol_move`, `_perform_attack`, `on_telegraph_tick`...
-3. Regístrala en `EnemyFactory` (`variant` -> clase).
-4. Úsala en un nivel con `add_enemy(&"id", x)`.
+3. Register it in `EnemyFactory` (`variant` -> class).
+4. Use it in a level with `add_enemy(&"id", x)`.
 
-### Añadir un patrón de balas
-Crea un `BulletPattern` (recurso) con su `kind` (`AIMED_BURST, FAN, RING, SPIRAL, RAIN, WAVE`) y parámetros, y asígnalo a
-`EnemyData.patterns`. Los jefes pueden encadenarlos con `PatternRunner.fire(..., start_delay)`.
+The variant ids are the English ones: `thug`, `sniper`, `shotgunner`, `heavy`, `grenadier`, `drone`, `kamikaze`,
+`pyromaniac` (and `mini_boss`). For example, `thug` is the class `Thug` in `actors/enemies/variants/thug.gd`.
 
-### Añadir un nivel
-1. Crea `levels/chapters/<capitulo>/level_X_Y.gd` que extienda `BaseLevel`.
-2. Sobrescribe `_build_level()` usando los ayudantes: `add_ground`, `add_block`, `add_platform`, `add_enemy`, `add_weapon`,
+### Add a bullet pattern
+Create a `BulletPattern` (resource) with its `kind` (`AIMED_BURST, FAN, RING, SPIRAL, RAIN, WAVE`) and parameters, and assign it to
+`EnemyData.patterns`. Bosses can chain them with `PatternRunner.fire(..., start_delay)`.
+
+### Add a level
+1. Create `levels/chapters/<chapter>/level_X_Y.gd` that extends `BaseLevel`.
+2. Override `_build_level()` using the helpers: `add_ground`, `add_block`, `add_platform`, `add_enemy`, `add_weapon`,
    `add_powerup`, `add_item`, `add_coins`, `add_vehicle`, `add_spikes`, `add_sign`, `add_checkpoint`, `add_goal`, `add_boss`.
-   Opcional: `_parallax_style()` (`&"alley"` o `&"highway"`).
-3. Añade su `LevelData` en `_add_chapters()` (`implemented = true`, `unlock_requires`, `length_px`, objetivos de estrellas).
-   La meta debe quedar antes de `length_px`.
+   Optional: `_parallax_style()` (`&"alley"` or `&"highway"`).
+3. Add its `LevelData` in `_add_chapters()` (`implemented = true`, `unlock_requires`, `length_px`, star goals).
+   The goal must sit before `length_px`.
 
-### Añadir un jefe
-Clase que extienda `BaseBoss` (ver `actors/bosses/variants/anton_chigurr.gd`): diálogos, `pick_attack`,
-`telegraph_time_for`, `perform_attack`, `fight_move` y el dibujo. Fila en `_add_enemies()` con `variant` propio y línea en `BossFactory`.
+### Add a boss
+A class that extends `BaseBoss` (see `actors/bosses/variants/anton_chigurr.gd`): dialogues, `pick_attack`,
+`telegraph_time_for`, `perform_attack`, `fight_move` and the drawing. A row in `_add_enemies()` with its own `variant` and a line in `BossFactory`.
 
-### Añadir un powerup, una skin o un vehículo
-- **Powerup:** fila en `_add_powerups()`; si el efecto es nuevo, añade un valor a `PowerupData.Effect` y su caso en
-  `PowerupManager._enable/_disable`. Icono: `common/doodle/powerup_icons.gd`.
-- **Skin:** fila en `_add_skins()` (colores + `hat_kind`); un sombrero nuevo va en `DoodleShapes.draw_hat()`.
-- **Vehículo:** fila en `_add_vehicles()`, clase que extienda `BaseVehicle` y línea en `VehicleFactory`.
+### Add a powerup, a skin or a vehicle
+- **Powerup:** row in `_add_powerups()`; if the effect is new, add a value to `PowerupData.Effect` and its case in
+  `PowerupManager._enable/_disable`. Icon: `common/doodle/powerup_icons.gd`.
+- **Skin:** row in `_add_skins()` (colors + `hat_kind`); a new hat goes in `DoodleShapes.draw_hat()`.
+- **Vehicle:** row in `_add_vehicles()`, a class that extends `BaseVehicle` and a line in `VehicleFactory`.
 
-### Editar datos desde el Inspector (.tres)
-Abre `tools/data_builder.gd` en el editor de scripts y ejecútalo (Archivo -> Ejecutar). Genera los `.tres` de `res://data/`,
-que tienen prioridad sobre `default_data.gd`. Borra un `.tres` para volver al valor por defecto.
+### Edit data from the Inspector (.tres)
+Open `tools/data_builder.gd` in the script editor and run it (File -> Run). It generates the `.tres` files in `res://data/`,
+which take priority over `default_data.gd`. Delete a `.tres` to go back to the default value.
 
-### Cambiar sonidos
-Pon `res://assets/audio/sfx/<id>.ogg` (o `.wav`/`.mp3`) y sustituye al sonido sintetizado. Ids: `shoot, shoot_smg, shoot_heavy,
+### Change sounds
+Put `res://assets/audio/sfx/<id>.ogg` (or `.wav`/`.mp3`) to replace the synthesized sound. Ids: `shoot, shoot_smg, shoot_heavy,
 explosion, jump, coin, hit, hurt, dash, reload, pickup, powerup, click, flame, throw, death, laser_warn`.
-Música: `res://assets/audio/music/<id>.ogg` con el `music_id` del nivel.
+Music: `res://assets/audio/music/<id>.ogg` with the level's `music_id`.
 
-## Pendientes y cosas sin probar
+## Pending and untested items
 
-**Sin probar (hay que jugarlo):**
-- Todo el proyecto: no se ha ejecutado en Godot. Prioridad al abrirlo: errores de parseo, colisiones, cámara y cadencia de disparo.
-- Controles táctiles en dispositivos reales (colocación en pantallas muy anchas, comodidad con los pulgares).
-- Vehículos (el apuntado de la torreta desde el vehículo y el vuelo de la avioneta).
-- Equilibrio: vida, daño, cadencias, velocidades, dificultad de los niveles y del jefe, objetivos de estrellas y precios.
+**Untested (needs playing):**
+- The whole project: it has not been run in Godot. Priority when opening it: parse errors, collisions, camera and fire rate.
+- Touch controls on real devices (placement on very wide screens, thumb comfort).
+- Vehicles (turret aiming from the vehicle and the plane's flight).
+- Balance: health, damage, fire rates, speeds, level and boss difficulty, star goals and prices.
 - `tools/data_builder.gd`.
 
-**Contenido pendiente (TODO):**
-- **Nivel 1-3 "Hamburguesas Peligrosas":** interior de restaurante, mesas como plataformas, "Royal con Pepino" como curación/powerup, Escopeteros y Kamikazes.
-- **Nivel 1-4 "Sótano de los Trajes":** pasillos estrechos, muchos Matones/Pesados, trampas de pinchos y cajas.
-- **Nivel 1-5 "Concurso de Baile":** patrones de bullet hell al ritmo de la música (necesita pista de música y marcas de compás).
-- **Nivel 1-6:** ajustar la arena, añadir un tutorial de "esquiva la moneda" y, si se quiere, intro cinemática corta.
-- Más enemigos y armas por mundo; mini-jefes por capítulo.
-- **Capítulo 2:** parodia de 007 ("Agente 0-0-Siete y Medio") y capítulos de parodias geopolíticas satíricas (siempre con nombres alterados).
-- **Multijugador local** y **modo infinito/survival** (la arquitectura está preparada: `BaseLevel`, `GameManager`, pantallas por señales).
-- Arte y audio reales: sustituir sonidos sintetizados, añadir música y una fuente manuscrita.
-- Pulido: bocetos de menús animados, logros, tabla de récords, localización.
+**Pending content (TODO):**
+- **Level 1-3 "Dangerous Burgers":** restaurant interior, tables as platforms, "Royal with Pickle" as healing/powerup, Shotgunners and Kamikazes.
+- **Level 1-4 "Suit Basement":** narrow corridors, many Thugs/Heavies, spike traps and crates.
+- **Level 1-5 "Dance Contest":** bullet hell patterns timed to the music (needs a music track and beat markers).
+- **Level 1-6:** tune the arena, add a "dodge the coin" tutorial and, if wanted, a short cinematic intro.
+- More enemies and weapons per world; mini-bosses per chapter.
+- **Chapter 2:** 007 parody ("Agent 0-0-Seven and a Half") and satirical geopolitical parody chapters (always with altered names).
+- **Local multiplayer** and **endless/survival mode** (the architecture is ready: `BaseLevel`, `GameManager`, screens driven by signals).
+- Real art and audio: replace synthesized sounds, add music and a handwritten font.
+- Polish: animated menu sketches, achievements, leaderboard, localization.
 
-**Ideas ya acordadas para la siguiente fase:** enemigos comunes que disparan con su propia arma y la sueltan al morir, patrones de bullet hell
-reservados para drones/obstáculos/jefes, dificultad creciente por nivel, subida de nivel y mejoras de personaje y armas, barra de energía para
-el dash y barra de vida, powerups por rareza (común, raro, épico, legendario), modos de juego, ~40 armas y ~100 skins por escenario,
-y convertir el arte procedural a sprites horneados conservando el temblor.
+**Ideas already agreed for the next phase:** common enemies that shoot with their own weapon and drop it on death, bullet hell patterns
+reserved for drones/obstacles/bosses, increasing difficulty per level, level-ups and character and weapon upgrades, an energy bar for
+the dash plus a health bar, powerups by rarity (common, rare, epic, legendary), game modes, ~40 weapons and ~100 skins per setting,
+and converting the procedural art to baked sprites while keeping the wobble.

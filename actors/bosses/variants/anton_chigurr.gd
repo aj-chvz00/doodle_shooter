@@ -1,10 +1,10 @@
 class_name AntonChigurr
 extends BaseBoss
-## Jefe final del Cap. 1: "Anton Chigurr" (parodia satírica de un asesino de cine,
-## con nombre y personaje alterados). Pistola neumática de ganado y una MONEDA que
-## decide el ataque: CARA = patrón A, CRUZ = patrón B. La moneda se lanza (1 s) y
-## se ve el resultado; después se muestra un aviso del patrón (0,5-0,7 s) y se
-## fija el objetivo, así hay tiempo para esquivar. 3 fases (66 % y 33 % de vida).
+## Final boss of Ch. 1: "Anton Chigurr" (satirical parody of a movie hitman,
+## with altered name and character). Cattle stun gun and a COIN that decides
+## the attack: HEADS = pattern A, TAILS = pattern B. The coin is tossed (1 s) and
+## its result shown; then a pattern warning is displayed (0.5-0.7 s) and the
+## target is locked, so there is time to dodge. 3 phases (66 % and 33 % health).
 
 const HEADS: StringName = &"heads"
 const TAILS: StringName = &"tails"
@@ -71,33 +71,33 @@ func _make_pattern(props: Dictionary) -> BulletPattern:
 	return pattern
 
 
-# ------------------------------------------------------------ Diálogos
+# ------------------------------------------------------------ Dialogue
 func boss_name() -> String:
 	return "Anton Chigurr"
 
 
 func intro_lines() -> PackedStringArray:
 	return PackedStringArray([
-		"ANTON CHIGURR: Buenas tardes. ¿Sabes qué hay dentro del maletín?",
-		"ANTON CHIGURR: Yo tampoco. Por eso lo decidirá una moneda.",
-		"ANTON CHIGURR: Llama. (A la moneda, no a mí. Es la costumbre.)",
+		"ANTON CHIGURR: Good afternoon. Do you know what is inside the briefcase?",
+		"ANTON CHIGURR: Neither do I. That is why a coin will decide.",
+		"ANTON CHIGURR: Call it. (To the coin, not to me. It is customary.)",
 	])
 
 
 func phase_lines(new_phase: int) -> PackedStringArray:
 	if new_phase == 2:
-		return PackedStringArray(["ANTON CHIGURR: Interesante. La moneda dice que sigas vivo. Qué descuido."])
-	return PackedStringArray(["ANTON CHIGURR: Esto empieza a ser personal. La moneda también está enfadada."])
+		return PackedStringArray(["ANTON CHIGURR: Interesting. The coin says you stay alive. How careless."])
+	return PackedStringArray(["ANTON CHIGURR: This is getting personal. The coin is angry too."])
 
 
 func defeat_lines() -> PackedStringArray:
 	return PackedStringArray([
-		"ANTON CHIGURR: La moneda... siempre tuvo razón...",
-		"ANTON CHIGURR: ¿Era cara o cruz? Ya no importa.",
+		"ANTON CHIGURR: The coin... was always right...",
+		"ANTON CHIGURR: Was it heads or tails? It no longer matters.",
 	])
 
 
-# ------------------------------------------------------------ Ataques
+# ------------------------------------------------------------ Attacks
 func telegraph_time_for(_id: StringName) -> float:
 	return COIN_TIME + PREVIEW_TIMES[clampi(phase - 1, 0, 2)]
 
@@ -110,7 +110,7 @@ func cooldown_for(current_phase: int) -> float:
 	return COOLDOWNS[clampi(current_phase - 1, 0, 2)]
 
 
-## La moneda decide: cara o cruz (nunca tres veces seguidas lo mismo).
+## The coin decides: heads or tails (never the same result three times in a row).
 func pick_attack() -> StringName:
 	var heads: bool = randf() < 0.5
 	if _last_results.size() >= 2 and _last_results[-1] == _last_results[-2]:
@@ -141,7 +141,7 @@ func on_attack_end() -> void:
 	_locked = false
 
 
-## Fija origen y objetivo y calcula el aviso del patrón (los disparos usan la misma semilla).
+## Locks origin and target and computes the pattern warning (shots use the same seed).
 func _lock_attack(id: StringName) -> void:
 	_locked = true
 	aim_locked = true
@@ -208,7 +208,7 @@ func _step_duration(step: Dictionary) -> float:
 	return total
 
 
-# ------------------------------------------------------------ Movimiento
+# ------------------------------------------------------------ Movement
 func muzzle_position() -> Vector2:
 	return global_position + Vector2(float(facing) * MUZZLE_FORWARD, MUZZLE_UP) * data.body_scale
 
@@ -229,7 +229,7 @@ func fight_move(delta: float) -> void:
 		stop(delta)
 
 
-# ------------------------------------------------------------ Dibujo
+# ------------------------------------------------------------ Drawing
 func _draw_boss_body() -> void:
 	var s: float = data.body_scale
 	var head_y: float = -44.0 * s
@@ -238,9 +238,9 @@ func _draw_boss_body() -> void:
 	var w: float = 9.0 * s
 	var moving: bool = absf(velocity.x) > 12.0 and is_on_floor()
 	var frame: int = (floori(_anim_time * 8.0) % 4) if moving else 0
-	# Tanque de aire a la espalda
+	# Air tank on the back
 	DoodleDraw.ellipse(self, Vector2(-13.0, (neck_y + hip_y) * 0.5 / s) * s, Vector2(6.0, 13.0) * s, TANK_COLOR, OUTLINE, 2.4, 0.5, 801)
-	# Piernas (pantalón del traje)
+	# Legs (suit trousers)
 	var hip: Vector2 = Vector2(0.0, hip_y)
 	for i: int in 2:
 		var foot: Vector2 = Vector2(-6.0 + 12.0 * float(i), 0.0) * s
@@ -249,7 +249,7 @@ func _draw_boss_body() -> void:
 			foot = Vector2(sin(phase_angle) * 12.0, -maxf(0.0, cos(phase_angle)) * 6.0) * s
 		DoodleDraw.stroke(self, PackedVector2Array([hip, hip.lerp(foot, 0.5) + Vector2(3.0 * s, 0.0), foot, foot + Vector2(6.0 * s, 0.0)]),
 				SUIT_COLOR, 5.0 * s, false, 0.8, 810 + i)
-	# Torso: traje oscuro, camisa blanca en V, corbata negra
+	# Torso: dark suit, white V-shaped shirt, black tie
 	var torso: PackedVector2Array = PackedVector2Array([
 		Vector2(-w, neck_y), Vector2(w, neck_y), Vector2(w - 1.0, hip_y), Vector2(-(w - 1.0), hip_y)])
 	DoodleDraw.shape(self, torso, SUIT_COLOR, OUTLINE, 2.6, 1.0, 820)
@@ -257,7 +257,7 @@ func _draw_boss_body() -> void:
 		Vector2(-4.0 * s, neck_y), Vector2(4.0 * s, neck_y), Vector2(0.0, neck_y + 16.0 * s)])
 	DoodleDraw.shape(self, shirt, SHIRT_COLOR, OUTLINE, 1.6, 0.3, 821)
 	DoodleDraw.line(self, Vector2(0.0, neck_y + 2.0 * s), Vector2(0.0, neck_y + 14.0 * s), OUTLINE, 3.0, 0.2, 822)
-	# Cabeza con corte de pelo "de cuenco"
+	# Head with a bowl haircut
 	var head: Vector2 = Vector2(0.0, head_y)
 	DoodleDraw.ellipse(self, head, Vector2(11.0, 11.0) * s, Color(0.96, 0.88, 0.76), OUTLINE, 2.6, 0.9, 830)
 	var hair: PackedVector2Array = PackedVector2Array()
@@ -267,7 +267,7 @@ func _draw_boss_body() -> void:
 	hair.append(head + Vector2(12.5, -3.0) * s)
 	hair.append(head + Vector2(-12.5, -3.0) * s)
 	DoodleDraw.shape(self, hair, HAIR_COLOR, OUTLINE, 2.4, 0.5, 831)
-	# Mirada fría: dos rayas y boca recta
+	# Cold stare: two dashes and a straight mouth
 	DoodleDraw.line(self, head + Vector2(2.0, -0.5) * s, head + Vector2(5.5, -0.5) * s, OUTLINE, 2.2, 0.1, 832)
 	DoodleDraw.line(self, head + Vector2(7.0, -0.5) * s, head + Vector2(10.0, -0.5) * s, OUTLINE, 2.2, 0.1, 833)
 	DoodleDraw.line(self, head + Vector2(4.0, 5.5) * s, head + Vector2(9.0, 5.5) * s, OUTLINE, 2.0, 0.1, 834)
@@ -280,7 +280,7 @@ func _draw_boss_front() -> void:
 		_draw_preview()
 
 
-## Pistola neumática de ganado con manguera al tanque.
+## Pneumatic cattle gun with a hose to the tank.
 func _draw_cattle_gun() -> void:
 	var s: float = data.body_scale
 	var shoulder: Vector2 = Vector2(float(facing) * SHOULDER_OFFSET.x, SHOULDER_OFFSET.y) * s
@@ -307,13 +307,13 @@ func _draw_coin() -> void:
 	var width: float = maxf(2.0, COIN_RADIUS * spin)
 	DoodleDraw.ellipse(self, pos, Vector2(width, COIN_RADIUS), GOLD, Color(0.45, 0.3, 0.05), 2.4, 0.4, 850)
 	if t >= 1.0:
-		var text: String = "CARA" if attack_id == HEADS else "CRUZ"
+		var text: String = "HEADS" if attack_id == HEADS else "TAILS"
 		var label_pos: Vector2 = pos + Vector2(-60.0, -26.0)
 		draw_string_outline(ThemeDB.fallback_font, label_pos, text, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 30, 8, Color(0.1, 0.1, 0.15))
 		draw_string(ThemeDB.fallback_font, label_pos, text, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 30, GOLD)
 
 
-## Aviso del patrón elegido (ya con el objetivo fijado).
+## Warning of the chosen pattern (target already locked).
 func _draw_preview() -> void:
 	if not _locked:
 		return

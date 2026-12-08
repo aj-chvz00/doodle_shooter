@@ -1,8 +1,8 @@
 class_name ItemSpawner
 extends RefCounted
-## Crea el objeto recogible correspondiente a un id de DropComponent / nivel:
-## "coin", "ammo", "health" y "powerup_<id>" (ej. "powerup_shield").
-## Devuelve null si el id es desconocido. Añadirlo con add_child.call_deferred().
+## Creates the pickup matching a DropComponent / level id:
+## "coin", "ammo", "health" and "powerup_<id>" (e.g. "powerup_shield").
+## Returns null if the id is unknown. Add it with add_child.call_deferred().
 
 const POWERUP_PREFIX: String = "powerup_"
 

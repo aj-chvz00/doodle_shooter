@@ -1,16 +1,16 @@
 class_name PatternRunner
 extends Node
-## Ejecuta BulletPatterns en el tiempo. Hijo del enemigo/jefe: si el dueño muere,
-## el runner desaparece y los disparos pendientes se cancelan.
-## fire() calcula los disparos y _physics_process los genera cuando les toca.
+## Runs BulletPatterns over time. Child of the enemy/boss: if the owner dies,
+## the runner disappears and pending shots are cancelled.
+## fire() computes the shots and _physics_process spawns them when due.
 
 var _pending: Array[Dictionary] = []
 var _elapsed: float = 0.0
 
 
-## `follow`: si se indica, las balas retardadas salen desde donde esté ese nodo
-## (útil para espirales de un jefe que se mueve).
-## `start_delay` retrasa todo el patrón (para encadenar varios en un ataque de jefe).
+## `follow`: if set, delayed bullets spawn from wherever that node currently is
+## (useful for spirals from a moving boss).
+## `start_delay` delays the whole pattern (to chain several in a boss attack).
 func fire(pattern: BulletPattern, origin: Vector2, target_point: Vector2, follow: Node2D = null, start_delay: float = 0.0) -> void:
 	for shot: Dictionary in pattern.compute_shots(origin, target_point):
 		_pending.append({

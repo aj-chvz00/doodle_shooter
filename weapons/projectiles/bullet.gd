@@ -1,14 +1,14 @@
 class_name Bullet
 extends Node2D
-## Bala. Del jugador: trazo de tinta rápido. Enemiga: círculo naranja visible,
-## de hitbox pequeña, para poder esquivarla (estilo Undertale).
-## Se destruye al impactar con un hurtbox o con el mundo.
+## Bullet. Player: fast ink stroke. Enemy: visible orange circle,
+## with a small hitbox so it can be dodged (Undertale style).
+## Destroyed on hitting a hurtbox or the world.
 
 const TRACER_LENGTH: float = 14.0
 const TRACER_WIDTH: float = 3.0
 const HITBOX_THICKNESS: float = 6.0
 const MIN_HITBOX_LENGTH: float = 12.0
-const HITBOX_LENGTH_FACTOR: float = 1.5  # Cubre el recorrido de 1.5 frames (evita atravesar)
+const HITBOX_LENGTH_FACTOR: float = 1.5  # Covers 1.5 frames of travel (prevents tunneling)
 const PHYSICS_FPS: float = 60.0
 const HITBOX_TAIL_OFFSET: float = 4.0
 const ENEMY_VISUAL_RADIUS: float = 6.0

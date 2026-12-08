@@ -1,6 +1,6 @@
 class_name Coin
 extends FallingPickup
-## Moneda. `magnet_range` (estático) lo activa el powerup Imán de monedas.
+## Coin. `magnet_range` (static) is enabled by the Coin Magnet powerup.
 
 const SPIN_SPEED: float = 4.0
 

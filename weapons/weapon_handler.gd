@@ -1,13 +1,13 @@
 class_name WeaponHandler
 extends Node
-## Gestiona las armas del jugador: 3 slots (primaria, secundaria, arrojadiza),
-## disparo según el modo del WeaponData (semi, auto, ráfaga, explosivo, continuo,
-## arrojadizo), munición, recarga, giro previo (minigun), dispersión y retroceso.
-## Los powerups (Parte 6) modifican damage_multiplier, fire_rate_multiplier e
+## Manages the player's weapons: 3 slots (primary, secondary, throwable),
+## firing by WeaponData mode (semi, auto, burst, explosive, continuous,
+## throwable), ammo, reload, spin-up (minigun), spread and recoil.
+## Powerups modify damage_multiplier, fire_rate_multiplier and
 ## infinite_ammo_active.
 
 const SLOT_COUNT: int = 3
-const FIRE_BUFFER_TIME: float = 0.12  # Un clic adelantado no se pierde
+const FIRE_BUFFER_TIME: float = 0.12  # An early click is not lost
 const DRY_FIRE_COOLDOWN: float = 0.25
 const WINDUP_DECAY_FACTOR: float = 1.5
 const RECOIL_KICK_FACTOR: float = 0.12
@@ -42,8 +42,8 @@ func _init() -> void:
 	slots.resize(SLOT_COUNT)
 
 
-# --------------------------------------------------------------- Equipo
-## Beretta siempre + arma inicial elegida en Personalización.
+# --------------------------------------------------------------- Loadout
+## Always the Beretta + the starting weapon chosen in Customization.
 func equip_loadout() -> void:
 	var beretta: WeaponData = GameManager.get_weapon(&"beretta")
 	if beretta != null:
@@ -56,7 +56,7 @@ func equip_loadout() -> void:
 	_equip_best()
 
 
-## Añade un arma a su slot (o munición si ya la tiene). Equipa si auto_equip.
+## Adds a weapon to its slot (or ammo if already owned). Equips if auto_equip.
 func give_weapon(data: WeaponData, auto_equip: bool = true) -> void:
 	var index: int = int(data.slot)
 	var existing: WeaponState = slots[index]
@@ -113,12 +113,12 @@ func _remove_slot(index: int) -> void:
 		_equip_best()
 
 
-## Vuelve a publicar la munición (los powerups lo usan).
+## Re-publishes the ammo state (powerups use this).
 func refresh_ammo() -> void:
 	_emit_ammo()
 
 
-## Paquete de munición: +1 cargador en cada arma con reserva.
+## Ammo pack: +1 magazine for each weapon with reserve ammo.
 func give_ammo_pack() -> void:
 	for state: WeaponState in slots:
 		if state != null and not state.is_infinite():
@@ -133,10 +133,10 @@ func _emit_ammo() -> void:
 	Events.ammo_changed.emit(state.in_mag, state.reserve, state.is_infinite() or infinite_ammo_active)
 
 
-# ------------------------------------------------------------ Bucle principal
+# ------------------------------------------------------------ Main loop
 func _physics_process(delta: float) -> void:
 	if player == null or player.is_dead or player.in_vehicle != null:
-		return  # En un vehículo dispara el vehículo
+		return  # Inside a vehicle, the vehicle fires
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_throw_cooldown = maxf(0.0, _throw_cooldown - delta)
 	var wants: bool = player.wants_to_fire()
@@ -186,7 +186,7 @@ func _update_windup(delta: float, state: WeaponState, wants: bool) -> void:
 	player.weapon_speed_multiplier = data.move_speed_multiplier if (wants or _windup > 0.0) else 1.0
 
 
-# ------------------------------------------------------------------ Disparo
+# ------------------------------------------------------------------ Firing
 func _try_fire(state: WeaponState) -> bool:
 	var data: WeaponData = state.data
 	if data.fire_mode == WeaponData.FireMode.THROWN:
@@ -246,7 +246,7 @@ func _fire_once(state: WeaponState) -> void:
 	for i: int in maxi(data.pellets, 1):
 		var angle: float = direction.angle() + deg_to_rad(data.spread_degrees) * randf_range(-0.5, 0.5)
 		_spawn_projectile(parent, data, muzzle, Vector2.from_angle(angle), damage)
-	# Retroceso: empuje al jugador + patada visual + sacudida en armas pesadas
+	# Recoil: player push + visual kick + screen shake on heavy weapons
 	player.velocity.x -= direction.x * data.recoil
 	player.arm.kick(minf(data.recoil * RECOIL_KICK_FACTOR, MAX_KICK), data.fire_mode != WeaponData.FireMode.CONTINUOUS)
 	if data.recoil >= HEAVY_RECOIL:
@@ -276,8 +276,8 @@ func _spawn_projectile(parent: Node, data: WeaponData, pos: Vector2, direction: 
 			bullet.global_position = pos
 
 
-# ------------------------------------------------------------------ Arrojadizas
-## Lanza el arma del slot arrojadizo sin cambiar de arma (acción "throw").
+# ------------------------------------------------------------------ Throwables
+## Throws the throwable slot weapon without switching weapons ("throw" action).
 func _quick_throw() -> void:
 	var state: WeaponState = slots[WeaponData.Slot.THROWABLE]
 	if state != null:
@@ -313,7 +313,7 @@ func _throw(state: WeaponState) -> bool:
 	return true
 
 
-# ------------------------------------------------------------------ Recarga
+# ------------------------------------------------------------------ Reload
 func start_reload() -> void:
 	var state: WeaponState = current()
 	if state == null or _reload_left > 0.0 or not state.needs_reload():

@@ -1,4 +1,4 @@
-class_name Maton
+class_name Thug
 extends BaseEnemy
 ## Matón Básico: pistola, dispara en línea recta, patrulla. Pañuelo rojo.
 

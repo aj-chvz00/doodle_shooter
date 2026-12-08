@@ -1,9 +1,9 @@
 class_name BaseLevel
 extends Node2D
-## Nivel base de scroll lateral. Construye: fondo de papel con parallax, límites,
-## jugador, cámara (CameraRig), HUD, checkpoints, meta y progreso. Los niveles
-## concretos extienden esta clase y sobrescriben _build_level() usando los
-## ayudantes add_*. GameManager guarda las estadísticas; este nodo solo monta el mundo.
+## Base side-scrolling level. Builds: paper background with parallax, limits,
+## player, camera (CameraRig), HUD, checkpoints, goal and progress. Concrete
+## levels extend this class and override _build_level() using the add_*
+## helpers. GameManager stores the stats; this node only assembles the world.
 
 const GROUND_Y: float = 600.0
 const GROUND_HEIGHT: float = 140.0
@@ -45,12 +45,12 @@ func setup(chapter_data: ChapterData, level: LevelData) -> void:
 
 func _ready() -> void:
 	if level_data == null:
-		push_error("BaseLevel sin LevelData")
+		push_error("BaseLevel without LevelData")
 		return
 	_paper = PaperBackground.new()
 	add_child(_paper)
 	_build_boundaries()
-	hud = LevelHud.new()  # Antes que el jugador: así recibe sus señales iniciales
+	hud = LevelHud.new()  # Before the player so it receives its initial signals
 	add_child(hud)
 	add_child(TouchControls.new())
 	_build_level()
@@ -61,18 +61,18 @@ func _ready() -> void:
 	hud.show_intro(level_data)
 
 
-# ------------------------------------------------------------ Virtuales
-## Construye el contenido del nivel (suelo, enemigos, objetos...). Obligatorio.
+# ------------------------------------------------------------ Virtuals
+## Builds the level content (ground, enemies, items...). Required.
 func _build_level() -> void:
-	push_warning("BaseLevel._build_level() sin implementar en %s" % level_data.id)
+	push_warning("BaseLevel._build_level() not implemented in %s" % level_data.id)
 
 
-## Estilo del parallax de fondo: &"alley" o &"highway".
+## Background parallax style: &"alley" o &"highway".
 func _parallax_style() -> StringName:
 	return &"alley"
 
 
-# ------------------------------------------------------------ Construcción
+# ------------------------------------------------------------ Construction
 func _build_boundaries() -> void:
 	var length: float = level_data.length_px
 	add_child(DoodlePlatform.create(Rect2(-WALL_THICKNESS, GROUND_Y - WALL_HEIGHT + GROUND_HEIGHT, WALL_THICKNESS, WALL_HEIGHT), BLOCK_COLOR))
@@ -92,7 +92,7 @@ func _build_parallax() -> void:
 	var style: StringName = _parallax_style()
 	var far: DoodleParallax = _make_parallax(0.25, style, Color(0.76, 0.82, 0.92), 11)
 	var near: DoodleParallax = _make_parallax(0.5, style, Color(0.66, 0.72, 0.84), 22)
-	# Las capas de parallax van detrás de todo lo demás
+	# Parallax layers go behind everything else
 	far.z_index = -20
 	near.z_index = -10
 	add_child(far)
@@ -112,7 +112,7 @@ func _make_parallax(scale: float, style: StringName, color: Color, seed_value: i
 	return layer
 
 
-# ------------------------------------------------------------ Ayudantes add_*
+# ------------------------------------------------------------ add_* helpers
 func add_ground(from_x: float, to_x: float, color: Color = GROUND_COLOR) -> void:
 	add_child(DoodlePlatform.create(Rect2(from_x, GROUND_Y, to_x - from_x, GROUND_HEIGHT), color))
 
@@ -121,7 +121,7 @@ func add_block(rect: Rect2, color: Color = BLOCK_COLOR) -> void:
 	add_child(DoodlePlatform.create(rect, color))
 
 
-## Plataforma flotante (y = altura de su superficie).
+## Floating platform (y = height of its surface).
 func add_platform(x: float, y: float, width: float, height: float = 24.0) -> void:
 	add_child(DoodlePlatform.create(Rect2(x, y, width, height), PLATFORM_COLOR))
 
@@ -142,14 +142,14 @@ func add_powerup(id: StringName, x: float, y: float = GROUND_Y - 60.0) -> void:
 	add_child(PowerupPickup.create(id, Vector2(x, y)))
 
 
-## Objeto suelto (ammo, health, coin) que salta al aparecer.
+## Loose item (ammo, health, coin) that hops when it appears.
 func add_item(item_id: StringName, x: float, y: float = GROUND_Y - 30.0) -> void:
 	var item: Node2D = ItemSpawner.create(item_id, Vector2(x, y))
 	if item != null:
 		add_child(item)
 
 
-## Fila de monedas en el aire/suelo.
+## Row of coins in the air/on the ground.
 func add_coins(x: float, y: float, count: int, spacing: float = 36.0) -> void:
 	for i: int in count:
 		add_child(Coin.create(Vector2(x + spacing * float(i), y - COIN_HEIGHT)))
@@ -187,14 +187,14 @@ func add_checkpoint(x: float) -> void:
 	add_child(checkpoint)
 
 
-func add_goal(x: float, text: String = "META") -> void:
+func add_goal(x: float, text: String = "GOAL") -> void:
 	goal_x = x
 	var goal: Goal = Goal.create(Vector2(x, GROUND_Y), text)
 	goal.reached.connect(_on_goal_reached)
 	add_child(goal)
 
 
-# ------------------------------------------------------------ Bucle
+# ------------------------------------------------------------ Loop
 func _process(delta: float) -> void:
 	if player == null:
 		return
@@ -222,7 +222,7 @@ func _physics_process(_delta: float) -> void:
 		_on_player_fell()
 
 
-## Los enemigos lejanos se desactivan para ahorrar CPU (importante en móvil).
+## Distant enemies are disabled to save CPU (important on mobile).
 func _cull_enemies() -> void:
 	for node: Node in get_tree().get_nodes_in_group("enemies"):
 		var enemy: BaseEnemy = node as BaseEnemy
@@ -265,12 +265,12 @@ func _on_drop_requested(item_id: StringName, world_position: Vector2) -> void:
 		add_child.call_deferred(item)
 
 
-# ------------------------------------------------------------ API pública
+# ------------------------------------------------------------ Public API
 func has_checkpoint() -> bool:
 	return _checkpoint_reached
 
 
-## Reaparece en el último checkpoint (o en el inicio) tras un Game Over.
+## Respawns at the last checkpoint (or at the start) after a Game Over.
 func respawn_player() -> void:
 	for node: Node in get_tree().get_nodes_in_group("enemy_bullets"):
 		node.queue_free()

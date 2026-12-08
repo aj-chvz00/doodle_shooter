@@ -1,6 +1,6 @@
 class_name PowerupPickup
 extends Area2D
-## Powerup recogible (insignia flotante). Origen = centro del icono.
+## Collectible powerup (floating badge). Origin = center of the icon.
 
 const PICKUP_RADIUS: float = 26.0
 const ICON_RADIUS: float = 20.0
@@ -27,7 +27,7 @@ static func create(id: StringName, world_position: Vector2) -> PowerupPickup:
 func _ready() -> void:
 	_data = GameManager.get_powerup(powerup_id)
 	if _data == null:
-		push_warning("PowerupPickup: powerup desconocido '%s'" % powerup_id)
+		push_warning("PowerupPickup: unknown powerup '%s'" % powerup_id)
 		queue_free()
 		return
 	collision_layer = Layers.PICKUP

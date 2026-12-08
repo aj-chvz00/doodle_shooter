@@ -1,8 +1,8 @@
 class_name WeaponPickup
 extends Area2D
-## Arma recogible en el suelo (flota con un vaivén). Se recoge al tocarla
-## (auto_pickup) o pulsando "interact". Recoger un arma que ya tienes da munición.
-## Origen = suelo, justo debajo del arma.
+## Collectible weapon on the ground (bobs up and down). Collected on touch
+## (auto_pickup) or by pressing "interact". Picking up a weapon you already own gives ammo.
+## Origin = ground, right below the weapon.
 
 const PICKUP_RADIUS: float = 34.0
 const FLOAT_HEIGHT: float = 30.0
@@ -14,9 +14,9 @@ const LABEL_WIDTH: float = 160.0
 const LABEL_COLOR: Color = Color(0.1, 0.12, 0.3)
 
 var weapon_id: StringName = &""
-## true = se recoge al tocarla; false = hay que pulsar "interact".
+## true = collected on touch; false = must press "interact".
 var auto_pickup: bool = false
-## true = desaparece al recogerla; false = expositor reutilizable.
+## true = disappears when collected; false = reusable display.
 var consumable: bool = true
 
 var _data: WeaponData
@@ -36,7 +36,7 @@ static func create(id: StringName, world_position: Vector2, auto: bool = false, 
 func _ready() -> void:
 	_data = GameManager.get_weapon(weapon_id)
 	if _data == null:
-		push_warning("WeaponPickup: arma desconocida '%s'" % weapon_id)
+		push_warning("WeaponPickup: unknown weapon '%s'" % weapon_id)
 		queue_free()
 		return
 	collision_layer = Layers.PICKUP

@@ -1,7 +1,7 @@
 class_name FlameShot
 extends Node2D
-## Bocanada del lanzallamas: crece y se desvanece, atraviesa enemigos, daño leve
-## de tipo FUEGO + quemadura en el tiempo. Se detiene contra el mundo.
+## Flamethrower puff: grows and fades, pierces enemies, light
+## FIRE damage + burn over time. Stops against the world.
 
 const START_RADIUS: float = 8.0
 const END_RADIUS: float = 24.0
