@@ -1,0 +1,16 @@
+# Godot 4
+.godot/
+*.translation
+export_credentials.cfg
+
+# Compilaciones
+build/
+*.apk
+*.aab
+*.ipa
+*.exe
+*.pck
+
+# Sistema
+.DS_Store
+Thumbs.db
