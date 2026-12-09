@@ -20,20 +20,20 @@ const SPIKE_TICK: float = 0.5
 const SPIKE_HEIGHT: float = 22.0
 const RACK_START_X: float = 260.0
 const RACK_STEP: float = 110.0
-const SKIN_IDS: PackedStringArray = ["soldado_garabato", "agente_elegante", "cowboy_boligrafo", "ninja_cuaderno"]
+const SKIN_IDS: PackedStringArray = ["doodle_soldier", "sharp_agent", "pen_cowboy", "notebook_ninja"]
 const RACK_WEAPONS: PackedStringArray = ["beretta", "uzi", "mp5", "ar15", "ak47", "fal", "scar_l",
 		"m249", "minigun", "rocket_launcher", "flamethrower", "grenade", "molotov"]
 const HELP_TEXT: String = "A/D mover | ESPACIO/W saltar | S agacharse | SHIFT dash | Ratón apuntar y disparar (clic izq.)\nE recoger arma | Q cambiar arma | R recargar | G o clic der. lanzar granada/molotov\n1-4 skins | 5 doble salto | 6 jeep | 7 avioneta | E subir/bajar vehículo | T reaparecer enemigos | ESC menú\nPowerups: salta a por las insignias sobre el expositor\nEnemigos a la derecha del todo (x > 3400): esquiva sus patrones de balas con el dash"
 const ENEMY_SPAWNS: Array[Dictionary] = [
-	{"id": &"maton", "x": 3450.0, "y": 600.0},
-	{"id": &"escopetero", "x": 3700.0, "y": 600.0},
-	{"id": &"pesado", "x": 3950.0, "y": 600.0},
-	{"id": &"lanzagranadas", "x": 4250.0, "y": 600.0},
-	{"id": &"francotirador", "x": 4700.0, "y": 380.0},
-	{"id": &"dron", "x": 4900.0, "y": 400.0},
+	{"id": &"thug", "x": 3450.0, "y": 600.0},
+	{"id": &"shotgunner", "x": 3700.0, "y": 600.0},
+	{"id": &"heavy", "x": 3950.0, "y": 600.0},
+	{"id": &"grenadier", "x": 4250.0, "y": 600.0},
+	{"id": &"sniper", "x": 4700.0, "y": 380.0},
+	{"id": &"drone", "x": 4900.0, "y": 400.0},
 	{"id": &"kamikaze", "x": 5050.0, "y": 600.0},
 	{"id": &"kamikaze", "x": 5110.0, "y": 600.0},
-	{"id": &"piromano", "x": 5250.0, "y": 600.0},
+	{"id": &"pyromaniac", "x": 5250.0, "y": 600.0},
 ]
 const POWERUP_IDS: PackedStringArray = ["shield", "fire_rate", "damage", "speed_jump", "magnet",
 		"infinite_ammo", "slow_time", "invincible", "double_jump"]

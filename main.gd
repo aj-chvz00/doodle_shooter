@@ -290,8 +290,8 @@ func _run_selftest() -> String:
 	lines.append(_line("BulletPattern (anillo 12, abanico 60 grados, espiral 2x10)", ok_patterns))
 
 	# 11) Los 8 enemigos existen y la fábrica crea la clase correcta
-	var enemy_ids: Array[StringName] = [&"maton", &"francotirador", &"escopetero", &"pesado",
-			&"lanzagranadas", &"dron", &"kamikaze", &"piromano"]
+	var enemy_ids: Array[StringName] = [&"thug", &"sniper", &"shotgunner", &"heavy",
+			&"grenadier", &"drone", &"kamikaze", &"pyromaniac"]
 	var enemies_ok: bool = true
 	for enemy_id: StringName in enemy_ids:
 		var enemy: BaseEnemy = EnemyFactory.create(enemy_id)
@@ -326,7 +326,7 @@ func _run_selftest() -> String:
 			continue
 		vehicle.free()
 	lines.append(_line("Powerups (%d de 9) y vehículos (jeep, avioneta)" % GameManager.powerups.size(),
-			GameManager.powerups.size() >= 9 and vehicles_ok and ItemSpawner.create(&"nada", Vector2.ZERO) == null))
+			GameManager.powerups.size() >= 9 and vehicles_ok and ItemSpawner.create(&"nothing", Vector2.ZERO) == null))
 
 	# 14) Capítulo 1: 6 niveles, 1-1 y 1-2 implementados y sus scripts cargables
 	var chapter_ok: bool = false

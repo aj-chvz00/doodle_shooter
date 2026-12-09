@@ -6,7 +6,7 @@ extends Resource
 @export var id: StringName = &""
 @export var display_name: String = ""
 ## Comportamiento/variante: matón, francotirador, escopetero, pesado...
-@export var variant: StringName = &"maton"
+@export var variant: StringName = &"thug"
 @export var body_color: Color = Color(0.85, 0.35, 0.35)
 @export var body_scale: float = 1.0
 

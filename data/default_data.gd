@@ -17,13 +17,13 @@ static func populate(gm: Object) -> void:
 
 # ------------------------------------------------------------------ Skins
 static func _add_skins(gm: Object) -> void:
-	_skin(gm, &"soldado_garabato", "Soldado Garabato", "El clásico recluta de cuaderno.", 0,
+	_skin(gm, &"doodle_soldier", "Soldado Garabato", "El clásico recluta de cuaderno.", 0,
 			Color(0.50, 0.62, 0.38), Color(0.10, 0.12, 0.10), Color(0.35, 0.45, 0.25), &"helmet")
-	_skin(gm, &"agente_elegante", "Agente Elegante", "Traje, corbata y cero sentido del ridículo.", 150,
+	_skin(gm, &"sharp_agent", "Agente Elegante", "Traje, corbata y cero sentido del ridículo.", 150,
 			Color(0.22, 0.22, 0.28), Color(0.08, 0.08, 0.12), Color(0.85, 0.15, 0.15), &"hat_tie")
-	_skin(gm, &"cowboy_boligrafo", "Cowboy de Bolígrafo", "Dibujado con tinta azul y mucha actitud.", 200,
+	_skin(gm, &"pen_cowboy", "Cowboy de Bolígrafo", "Dibujado con tinta azul y mucha actitud.", 200,
 			Color(0.75, 0.50, 0.30), Color(0.15, 0.10, 0.20), Color(0.55, 0.33, 0.15), &"cowboy_hat")
-	_skin(gm, &"ninja_cuaderno", "Ninja de Cuaderno", "Sigiloso, salvo por las manchas de tinta.", 250,
+	_skin(gm, &"notebook_ninja", "Ninja de Cuaderno", "Sigiloso, salvo por las manchas de tinta.", 250,
 			Color(0.16, 0.16, 0.22), Color(0.05, 0.05, 0.10), Color(0.85, 0.20, 0.25), &"ninja_band")
 
 
@@ -147,8 +147,8 @@ static func _add_enemies(gm: Object) -> void:
 	var spiral: BulletPattern = _pattern({"kind": BulletPattern.Kind.SPIRAL, "bullet_count": 24,
 			"duration": 1.2, "arms": 2, "rotation_step_degrees": 22.0, "bullet_speed": 220.0, "bullet_damage": 1})
 
-	_enemy(gm, &"maton", {
-		"display_name": "Matón Básico", "variant": &"maton", "body_color": Color(0.85, 0.35, 0.35),
+	_enemy(gm, &"thug", {
+		"display_name": "Matón Básico", "variant": &"thug", "body_color": Color(0.85, 0.35, 0.35),
 		"max_health": 30, "move_speed": 80.0, "detect_range": 520.0, "attack_range": 420.0,
 		"attack_cooldown": 1.4, "telegraph_time": 0.3, "contact_damage": 1, "patrol_range": 180.0,
 		"coin_reward": 3, "score": 100},
@@ -156,8 +156,8 @@ static func _add_enemies(gm: Object) -> void:
 			"bullet_speed": 340.0, "bullet_damage": 1, "spread_degrees": 4.0})]),
 		_enemy_weapon(&"beretta", {"muzzle_offset": Vector2(36.0, -5.0)}), _drops(0.15, 0.05))
 
-	_enemy(gm, &"francotirador", {
-		"display_name": "Francotirador", "variant": &"francotirador", "body_color": Color(0.30, 0.50, 0.35),
+	_enemy(gm, &"sniper", {
+		"display_name": "Francotirador", "variant": &"sniper", "body_color": Color(0.30, 0.50, 0.35),
 		"max_health": 25, "move_speed": 90.0, "detect_range": 950.0, "attack_range": 850.0,
 		"attack_cooldown": 3.0, "telegraph_time": 1.0, "contact_damage": 1, "patrols": false,
 		"approaches": false, "min_distance": 260.0, "coin_reward": 6, "score": 200},
@@ -165,8 +165,8 @@ static func _add_enemies(gm: Object) -> void:
 			"bullet_speed": 950.0, "bullet_damage": 2, "bullet_lifetime": 2.5})]),
 		_enemy_weapon(&"fal", {"muzzle_offset": Vector2(60.0, -5.5)}), _drops(0.25, 0.1))
 
-	_enemy(gm, &"escopetero", {
-		"display_name": "Escopetero", "variant": &"escopetero", "body_color": Color(0.80, 0.55, 0.25),
+	_enemy(gm, &"shotgunner", {
+		"display_name": "Escopetero", "variant": &"shotgunner", "body_color": Color(0.80, 0.55, 0.25),
 		"max_health": 45, "move_speed": 100.0, "detect_range": 450.0, "attack_range": 300.0,
 		"attack_cooldown": 1.8, "telegraph_time": 0.45, "contact_damage": 1,
 		"coin_reward": 5, "score": 150},
@@ -174,8 +174,8 @@ static func _add_enemies(gm: Object) -> void:
 			"bullet_speed": 330.0, "bullet_damage": 1, "bullet_lifetime": 0.9})]),
 		_enemy_weapon(&"shotgun", {"muzzle_offset": Vector2(52.0, -6.0)}), _drops(0.2, 0.08))
 
-	_enemy(gm, &"pesado", {
-		"display_name": "Pesado", "variant": &"pesado", "body_color": Color(0.45, 0.45, 0.55),
+	_enemy(gm, &"heavy", {
+		"display_name": "Pesado", "variant": &"heavy", "body_color": Color(0.45, 0.45, 0.55),
 		"body_scale": 1.35, "max_health": 160, "move_speed": 50.0, "detect_range": 520.0,
 		"attack_range": 430.0, "attack_cooldown": 2.2, "telegraph_time": 0.5, "recover_time": 0.6,
 		"contact_damage": 1, "resist_bullet": 0.4, "resist_explosion": 1.6,
@@ -184,8 +184,8 @@ static func _add_enemies(gm: Object) -> void:
 			"burst_interval": 0.12, "bullet_speed": 330.0, "bullet_damage": 1, "spread_degrees": 8.0})]),
 		_enemy_weapon(&"m249", {"muzzle_offset": Vector2(70.0, -7.0)}), _drops(0.35, 0.2))
 
-	_enemy(gm, &"mini_jefe", {
-		"display_name": "Capitán Peaje", "variant": &"pesado", "body_color": Color(0.60, 0.35, 0.35),
+	_enemy(gm, &"mini_boss", {
+		"display_name": "Capitán Peaje", "variant": &"heavy", "body_color": Color(0.60, 0.35, 0.35),
 		"body_scale": 1.6, "max_health": 350, "move_speed": 40.0, "detect_range": 600.0,
 		"attack_range": 480.0, "attack_cooldown": 1.8, "telegraph_time": 0.6, "recover_time": 0.6,
 		"contact_damage": 1, "resist_bullet": 0.5, "resist_explosion": 1.4, "patrol_range": 80.0,
@@ -206,8 +206,8 @@ static func _add_enemies(gm: Object) -> void:
 		"resist_fire": 0.6, "coin_reward": 100, "score": 2000},
 		_patterns([]), null, _drops_list([{"id": &"health", "chance": 1.0}]))
 
-	_enemy(gm, &"lanzagranadas", {
-		"display_name": "Lanzagranadas", "variant": &"lanzagranadas", "body_color": Color(0.50, 0.55, 0.35),
+	_enemy(gm, &"grenadier", {
+		"display_name": "Lanzagranadas", "variant": &"grenadier", "body_color": Color(0.50, 0.55, 0.35),
 		"max_health": 28, "move_speed": 60.0, "detect_range": 620.0, "attack_range": 540.0,
 		"attack_cooldown": 2.6, "telegraph_time": 0.8, "contact_damage": 1, "min_distance": 200.0,
 		"resist_bullet": 1.3, "coin_reward": 6, "score": 200},
@@ -216,8 +216,8 @@ static func _add_enemies(gm: Object) -> void:
 			"damage_type": DamageTypes.Type.EXPLOSION, "explosion_radius": 95.0, "fuse_time": 1.6,
 			"arc_gravity": 900.0, "projectile_kind": WeaponData.PROJ_GRENADE}), _drops(0.2, 0.1))
 
-	_enemy(gm, &"dron", {
-		"display_name": "Dron", "variant": &"dron", "body_color": Color(0.55, 0.60, 0.72),
+	_enemy(gm, &"drone", {
+		"display_name": "Dron", "variant": &"drone", "body_color": Color(0.55, 0.60, 0.72),
 		"max_health": 20, "move_speed": 120.0, "detect_range": 750.0, "attack_range": 520.0,
 		"attack_cooldown": 2.2, "telegraph_time": 0.5, "contact_damage": 1, "flying": true,
 		"patrol_range": 140.0, "coin_reward": 4, "score": 150},
@@ -230,8 +230,8 @@ static func _add_enemies(gm: Object) -> void:
 		"contact_damage": 0, "patrols": false, "coin_reward": 2, "score": 120},
 		_patterns([]), null, _drops(0.0, 0.0))
 
-	_enemy(gm, &"piromano", {
-		"display_name": "Pirómano", "variant": &"piromano", "body_color": Color(0.90, 0.40, 0.20),
+	_enemy(gm, &"pyromaniac", {
+		"display_name": "Pirómano", "variant": &"pyromaniac", "body_color": Color(0.90, 0.40, 0.20),
 		"max_health": 70, "move_speed": 70.0, "detect_range": 500.0, "attack_range": 270.0,
 		"attack_cooldown": 1.6, "telegraph_time": 0.5, "recover_time": 0.5, "contact_damage": 1,
 		"resist_fire": 0.1, "resist_explosion": 1.8, "coin_reward": 8, "score": 250},
