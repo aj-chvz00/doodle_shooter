@@ -1,6 +1,6 @@
 extends Node
-## Raíz del juego. Cambia entre pantallas escuchando Events.screen_requested:
-## menús (main_menu, story_select, customization, options, diagnostics) y partida
+## Game root. Switches between screens by listening to Events.screen_requested:
+## menus (main_menu, story_select, customization, options, diagnostics) and gameplay
 ## (level, victory, game_over, retry, restart_level, next_level, test_arena).
 
 var _menu_layer: CanvasLayer
@@ -16,7 +16,7 @@ var _menu_time: float = 0.0
 const MENU_SCROLL_SPEED: Vector2 = Vector2(18.0, 9.0)
 
 
-# Estado de prueba (clase interna) para verificar la StateMachine
+# Test state (inner class) used to verify the StateMachine
 class _TestState extends State:
 	var entered: int = 0
 	var exited: int = 0
@@ -48,20 +48,20 @@ func _process(delta: float) -> void:
 
 
 func _notification(what: int) -> void:
-	# Botón Atrás de Android
+	# Android Back button
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		Events.back_requested.emit()
 
 
 func _on_back_requested() -> void:
-	# En un nivel lo gestiona el HUD (pausa)
+	# In a level the HUD handles it (pause)
 	if _arena != null:
 		Events.screen_requested.emit(&"main_menu", {})
 	elif _level == null and _current_menu_id != &"main_menu":
 		Events.screen_requested.emit(&"main_menu", {})
 
 
-# ------------------------------------------------------------ Pantallas
+# ------------------------------------------------------------ Screens
 func _on_screen_requested(screen: StringName, payload: Dictionary) -> void:
 	match screen:
 		&"main_menu", &"story_select", &"customization", &"options", &"diagnostics":
@@ -153,7 +153,7 @@ func _open_level(level: LevelData) -> void:
 	_close_world()
 	var script: GDScript = load(level.builder_path) as GDScript
 	if script == null:
-		push_error("No se pudo cargar el nivel: %s" % level.builder_path)
+		push_error("Could not load level: %s" % level.builder_path)
 		_go_to_menu(&"main_menu")
 		return
 	var instance: BaseLevel = script.new() as BaseLevel
@@ -170,7 +170,7 @@ func _retry() -> void:
 		_level.respawn_player()
 
 
-# ------------------------------------------------------------- Autoprueba
+# ------------------------------------------------------------- Self-test
 func _run_selftest() -> String:
 	var lines: PackedStringArray = []
 
@@ -185,10 +185,10 @@ func _run_selftest() -> String:
 	health.heal(3)
 	var ok_heal: bool = health.current_health == 18
 	health.take_damage(100)
-	lines.append(_line("HealthComponent (daño/curación/muerte)", ok_damage and ok_heal and health.is_dead and died[0]))
+	lines.append(_line("HealthComponent (damage/healing/death)", ok_damage and ok_heal and health.is_dead and died[0]))
 	health.queue_free()
 
-	# 2) Hurtbox + Hitbox con resistencias (explosión x2)
+	# 2) Hurtbox + Hitbox with resistances (explosion x2)
 	var target_health: HealthComponent = HealthComponent.new()
 	target_health.setup(100)
 	var hurtbox: HurtboxComponent = HurtboxComponent.new()
@@ -200,12 +200,12 @@ func _run_selftest() -> String:
 	hitbox.damage = 10
 	hitbox.damage_type = DamageTypes.Type.EXPLOSION
 	var applied: int = hurtbox.receive_hit(hitbox)
-	lines.append(_line("Hurtbox/Hitbox + resistencias (10 x2 = 20)", applied == 20 and target_health.current_health == 80))
+	lines.append(_line("Hurtbox/Hitbox + resistances (10 x2 = 20)", applied == 20 and target_health.current_health == 80))
 	hurtbox.free()
 	hitbox.free()
 	target_health.free()
 
-	# 3) DropComponent (3 monedas + 1 item seguro = 4 avisos)
+	# 3) DropComponent (3 coins + 1 guaranteed item = 4 notices)
 	var drops: Array[int] = [0]
 	var counter: Callable = func(_id: StringName, _pos: Vector2) -> void: drops[0] += 1
 	Events.drop_requested.connect(counter)
@@ -231,34 +231,34 @@ func _run_selftest() -> String:
 	lines.append(_line("StateMachine (idle -> run)", ok_machine))
 	machine.queue_free()
 
-	# 5) DoodleDraw determinista (misma semilla = mismo garabato)
+	# 5) Deterministic DoodleDraw (same seed = same doodle)
 	var base_points: PackedVector2Array = DoodleDraw.rect_points(Rect2(0.0, 0.0, 10.0, 10.0))
 	var wobble_a: PackedVector2Array = DoodleDraw.wobble(base_points, 2.0, 42)
 	var wobble_b: PackedVector2Array = DoodleDraw.wobble(base_points, 2.0, 42)
 	lines.append(_line("DoodleDraw (jitter determinista)", wobble_a == wobble_b and base_points.size() == 4))
 
-	# 6) Skins y shader de boil
+	# 6) Skins and boil shader
 	var boil: ShaderMaterial = DoodleDraw.make_boil_material()
-	lines.append(_line("Skins (%d) y shader boil" % GameManager.skins.size(), GameManager.skins.size() >= 4 and boil.shader != null))
+	lines.append(_line("Skins (%d) and boil shader" % GameManager.skins.size(), GameManager.skins.size() >= 4 and boil.shader != null))
 
-	# 7) Armas: 13 definidas y bien formadas
+	# 7) Weapons: 13 defined and well formed
 	var ak: WeaponData = GameManager.get_weapon(&"ak47")
 	var weapons_ok: bool = GameManager.weapons.size() >= 13 and ak != null \
 			and ak.fire_mode == WeaponData.FireMode.AUTO and DoodleShapes.natural_width(&"minigun") > 0.0
-	lines.append(_line("Armas cargadas (%d de 13)" % GameManager.weapons.size(), weapons_ok))
+	lines.append(_line("Weapons loaded (%d of 13)" % GameManager.weapons.size(), weapons_ok))
 
-	# 8) WeaponState: cargador, reserva y tope de reserva
+	# 8) WeaponState: magazine, reserve and reserve cap
 	if ak != null:
 		var state: WeaponState = WeaponState.new(ak)
 		var ok_start: bool = state.in_mag == ak.magazine_size and state.reserve == ak.reserve_ammo
 		state.in_mag = 5
 		var ok_reload: bool = state.needs_reload()
 		state.add_ammo(100000)
-		lines.append(_line("WeaponState (recarga y tope de reserva)", ok_start and ok_reload and state.reserve == ak.reserve_ammo * WeaponState.RESERVE_CAP_FACTOR))
+		lines.append(_line("WeaponState (reload and reserve cap)", ok_start and ok_reload and state.reserve == ak.reserve_ammo * WeaponState.RESERVE_CAP_FACTOR))
 	else:
 		lines.append(_line("WeaponState", false))
 
-	# 9) Resistencia al fuego en BurnComponent/Hurtbox (fuego x0.1)
+	# 9) Fire resistance in BurnComponent/Hurtbox (fire x0.1)
 	var fire_health: HealthComponent = HealthComponent.new()
 	fire_health.setup(100)
 	var fire_hurtbox: HurtboxComponent = HurtboxComponent.new()
@@ -266,11 +266,11 @@ func _run_selftest() -> String:
 	var fire_data: EnemyData = EnemyData.new()
 	fire_data.resist_fire = 0.1
 	fire_hurtbox.enemy_data = fire_data
-	lines.append(_line("Multiplicador de fuego (0.1)", is_equal_approx(fire_hurtbox.get_multiplier(DamageTypes.Type.FIRE), 0.1)))
+	lines.append(_line("Fire multiplier (0.1)", is_equal_approx(fire_hurtbox.get_multiplier(DamageTypes.Type.FIRE), 0.1)))
 	fire_hurtbox.free()
 	fire_health.free()
 
-	# 10) BulletPattern: anillo y abanico (datos puros, sin escena)
+	# 10) BulletPattern: ring and fan (pure data, no scene)
 	var ring_pattern: BulletPattern = BulletPattern.new()
 	ring_pattern.kind = BulletPattern.Kind.RING
 	ring_pattern.bullet_count = 12
@@ -287,9 +287,9 @@ func _run_selftest() -> String:
 	spiral_pattern.arms = 2
 	var ok_patterns: bool = ring_shots.size() == 12 and fan_shots.size() == 5 and is_equal_approx(fan_span, 60.0) \
 			and spiral_pattern.compute_shots(Vector2.ZERO, Vector2.RIGHT).size() == 20
-	lines.append(_line("BulletPattern (anillo 12, abanico 60 grados, espiral 2x10)", ok_patterns))
+	lines.append(_line("BulletPattern (ring 12, fan 60 degrees, spiral 2x10)", ok_patterns))
 
-	# 11) Los 8 enemigos existen y la fábrica crea la clase correcta
+	# 11) All 8 enemies exist and the factory creates the right class
 	var enemy_ids: Array[StringName] = [&"thug", &"sniper", &"shotgunner", &"heavy",
 			&"grenadier", &"drone", &"kamikaze", &"pyromaniac"]
 	var enemies_ok: bool = true
@@ -299,9 +299,9 @@ func _run_selftest() -> String:
 			enemies_ok = false
 			continue
 		enemy.free()
-	lines.append(_line("Enemigos (8 variantes creadas por EnemyFactory)", enemies_ok and GameManager.enemies.size() >= 8))
+	lines.append(_line("Enemies (8 variants created by EnemyFactory)", enemies_ok and GameManager.enemies.size() >= 8))
 
-	# 12) Escudo de papel: absorbe golpes y luego deja pasar el daño
+	# 12) Paper shield: absorbs hits, then lets damage through
 	var shield_health: HealthComponent = HealthComponent.new()
 	shield_health.setup(10)
 	var shield_hurtbox: HurtboxComponent = HurtboxComponent.new()
@@ -311,13 +311,13 @@ func _run_selftest() -> String:
 	shield_hitbox.damage = 3
 	var first_hit: int = shield_hurtbox.receive_hit(shield_hitbox)
 	var second_hit: int = shield_hurtbox.receive_hit(shield_hitbox)
-	lines.append(_line("Escudo (1 golpe absorbido, luego daño)", first_hit == HurtboxComponent.ABSORBED \
+	lines.append(_line("Shield (1 hit absorbed, then damage)", first_hit == HurtboxComponent.ABSORBED \
 			and second_hit == 3 and shield_health.current_health == 7))
 	shield_hurtbox.free()
 	shield_hitbox.free()
 	shield_health.free()
 
-	# 13) Powerups (9) y vehículos (2) con su fábrica
+	# 13) Powerups (9) and vehicles (2) with their factory
 	var vehicles_ok: bool = true
 	for vehicle_id: StringName in [&"jeep", &"paper_plane"]:
 		var vehicle: BaseVehicle = VehicleFactory.create(vehicle_id)
@@ -325,10 +325,10 @@ func _run_selftest() -> String:
 			vehicles_ok = false
 			continue
 		vehicle.free()
-	lines.append(_line("Powerups (%d de 9) y vehículos (jeep, avioneta)" % GameManager.powerups.size(),
+	lines.append(_line("Powerups (%d of 9) and vehicles (jeep, paper plane)" % GameManager.powerups.size(),
 			GameManager.powerups.size() >= 9 and vehicles_ok and ItemSpawner.create(&"nothing", Vector2.ZERO) == null))
 
-	# 14) Capítulo 1: 6 niveles, 1-1 y 1-2 implementados y sus scripts cargables
+	# 14) Chapter 1: 6 levels, 1-1 and 1-2 implemented and their scripts loadable
 	var chapter_ok: bool = false
 	var chapters: Array[ChapterData] = GameManager.get_chapters_sorted()
 	if not chapters.is_empty() and chapters[0].levels.size() == 6:
@@ -342,9 +342,9 @@ func _run_selftest() -> String:
 			var level_node: Object = level_script.new()
 			chapter_ok = chapter_ok and level_node is BaseLevel
 			(level_node as Node).free()
-	lines.append(_line("Capítulo 1 (6 niveles; 1-1 y 1-2 jugables)", chapter_ok))
+	lines.append(_line("Chapter 1 (6 levels; 1-1 and 1-2 playable)", chapter_ok))
 
-	# 15) Pantallas de menú y controles táctiles: los scripts cargan y se crean
+	# 15) Menu screens and touch controls: scripts load and can be created
 	var menus_ok: bool = true
 	var menu_nodes: Array[Node] = [MainMenu.new(), StorySelect.new(), OptionsMenu.new(),
 			CustomizationMenu.new(), DiagnosticsMenu.create(""), TouchControls.new(),
@@ -355,9 +355,9 @@ func _run_selftest() -> String:
 	var button_test: Button = UiKit.make_button("x", Callable())
 	menus_ok = menus_ok and button_test.text == "x"
 	button_test.free()
-	lines.append(_line("Menús y controles táctiles (9 clases)", menus_ok))
+	lines.append(_line("Menus and touch controls (9 classes)", menus_ok))
 
-	# 16) Jefe Anton Chigurr: fábrica, fases por vida y la moneda (cara/cruz)
+	# 16) Boss Anton Chigurr: factory, health-based phases and the coin (heads/tails)
 	var boss: BaseBoss = BossFactory.create(&"anton_chigurr")
 	var boss_ok: bool = boss is AntonChigurr
 	if boss_ok:
@@ -369,10 +369,10 @@ func _run_selftest() -> String:
 			results[anton.pick_attack()] = true
 		boss_ok = boss_ok and results.has(AntonChigurr.HEADS) and results.has(AntonChigurr.TAILS)
 		anton.free()
-	lines.append(_line("Jefe Anton Chigurr (3 fases, moneda cara/cruz)", boss_ok))
+	lines.append(_line("Boss Anton Chigurr (3 phases, heads/tails coin)", boss_ok))
 
 	return "\n".join(lines)
 
 
 func _line(label: String, ok: bool) -> String:
-	return "%s  %s" % ["[OK]  " if ok else "[FALLO]", label]
+	return "%s  %s" % ["[OK]  " if ok else "[FAIL]", label]

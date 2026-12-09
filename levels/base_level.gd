@@ -67,7 +67,7 @@ func _build_level() -> void:
 	push_warning("BaseLevel._build_level() not implemented in %s" % level_data.id)
 
 
-## Background parallax style: &"alley" o &"highway".
+## Background parallax style: &"alley" or &"highway".
 func _parallax_style() -> StringName:
 	return &"alley"
 

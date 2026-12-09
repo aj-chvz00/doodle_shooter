@@ -1,7 +1,7 @@
 class_name BurnComponent
 extends Node2D
-## Quemadura: daño en el tiempo sobre un HurtboxComponent. Se crea sola con
-## HurtboxComponent.apply_burn(). Respeta la resistencia al fuego y dibuja llamitas.
+## Burn: damage over time on a HurtboxComponent. Created automatically by
+## HurtboxComponent.apply_burn(). Respects fire resistance and draws small flames.
 
 const FLAME_Y: float = -28.0
 const FLAME_HEIGHT: float = 18.0

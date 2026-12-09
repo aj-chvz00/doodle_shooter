@@ -1,8 +1,8 @@
 class_name PlayerVisual
 extends Node2D
-## Dibujo procedural del jugador (cabeza, torso, piernas, accesorio de la skin).
-## Origen = pies. Se redibuja solo cuando cambia el fotograma de animación (8 fps)
-## o la pose, para el efecto "animado a mano".
+## Procedural drawing of the player (head, torso, legs, skin accessory).
+## Origin = feet. Redrawn only when the animation frame changes (8 fps)
+## or the pose, for the "hand-animated" effect.
 
 const HEAD_RADIUS: float = 11.0
 const STAND_HEAD_Y: float = -44.0
@@ -88,7 +88,7 @@ func _draw() -> void:
 			Vector2(-2.5, neck_y), Vector2(2.5, neck_y), Vector2(3.5, neck_y + tie_len * 0.6),
 			Vector2(0.0, neck_y + tie_len), Vector2(-3.5, neck_y + tie_len * 0.6)])
 		DoodleDraw.shape(self, tie, s.accent_color, outline, 1.6, 0.3, SEED_BASE + 3)
-	# Cabeza y cara (mira a +X; el flip lo hace la escala del nodo)
+	# Head and face (looks toward +X; the flip comes from the node scale)
 	var head: Vector2 = Vector2(0.0, head_y)
 	DoodleDraw.ellipse(self, head, Vector2(HEAD_RADIUS, HEAD_RADIUS), HEAD_COLOR, outline, LINE_WIDTH, 0.9, SEED_BASE + 5)
 	draw_circle(head + Vector2(3.5, -2.0), 1.8, outline)

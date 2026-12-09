@@ -1,7 +1,7 @@
 class_name Layers
 extends RefCounted
-## Máscaras de bits de las capas de colisión (ver [layer_names] en project.godot).
-## Capa n -> valor 1 << (n - 1).
+## Bit masks for the collision layers (see [layer_names] in project.godot).
+## Layer n -> value 1 << (n - 1).
 
 const WORLD: int = 1
 const PLAYER: int = 2

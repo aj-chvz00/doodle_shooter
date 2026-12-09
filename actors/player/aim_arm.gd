@@ -1,7 +1,7 @@
 class_name AimArm
 extends Node2D
-## Brazo + arma que rotan hacia el objetivo. Si apunta a la izquierda se refleja
-## en Y para que el arma no quede boca abajo. Origen = hombro.
+## Arm + weapon that rotate toward the target. When aiming left it is mirrored
+## on Y so the weapon is not upside down. Origin = shoulder.
 
 const ARM_LENGTH: float = 14.0
 const ARM_OUTLINE_WIDTH: float = 7.0
@@ -30,7 +30,7 @@ func apply_skin(new_skin: SkinData) -> void:
 	queue_redraw()
 
 
-## Cambia el arma dibujada. null = pistola por defecto.
+## Changes the drawn weapon. null = default pistol.
 func set_weapon(data: WeaponData) -> void:
 	if data == null:
 		weapon_kind = DEFAULT_WEAPON_KIND
@@ -48,7 +48,7 @@ func aim_at(angle: float) -> void:
 	scale.y = -1.0 if cos(angle) < 0.0 else 1.0
 
 
-## Retroceso visual al disparar.
+## Visual recoil when firing.
 func kick(amount: float = DEFAULT_KICK, show_flash: bool = true) -> void:
 	_kick = amount
 	if show_flash:
@@ -56,7 +56,7 @@ func kick(amount: float = DEFAULT_KICK, show_flash: bool = true) -> void:
 	queue_redraw()
 
 
-## Posición global de la boca del cañón (para instanciar proyectiles).
+## Global position of the muzzle (for spawning projectiles).
 func get_muzzle_global() -> Vector2:
 	return to_global(Vector2(ARM_LENGTH, 0.0) + muzzle_offset)
 

@@ -1,12 +1,11 @@
 class_name TouchControls
 extends CanvasLayer
-## Controles táctiles para Android e iOS (multitáctil): joystick izquierdo flotante
-## (movimiento; hacia abajo = agacharse), joystick derecho flotante (apuntar y
-## disparar) y botones de salto, dash, recarga, cambio de arma, lanzar e interactuar
-## (subir/bajar de vehículo, recoger). Genera las acciones del Input Map, así que
-## el resto del juego no sabe que existen. Se muestran según la opción "Controles
-## táctiles" (auto = solo móvil). En escritorio con la opción "Siempre" se pueden
-## probar con el ratón.
+## Multitouch controls for Android and iOS: floating left joystick (movement;
+## down = crouch), floating right joystick (aim and shoot) and buttons for jump,
+## dash, reload, weapon swap, throw and interact (enter/exit vehicle, pick up).
+## It generates Input Map actions, so the rest of the game does not know it
+## exists. Shown according to the "Touch controls" option (auto = mobile only).
+## On desktop with "Always visible" they can be tested with the mouse.
 
 const LAYER_INDEX: int = 30
 const MARGIN: float = 36.0
@@ -76,14 +75,14 @@ func _ready() -> void:
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_canvas)
-	_move = _make_stick(&"move", "mover")
-	_aim = _make_stick(&"aim", "apuntar / disparar")
-	_make_button(&"jump", "SALTO", &"jump")
+	_move = _make_stick(&"move", "move")
+	_aim = _make_stick(&"aim", "aim / shoot")
+	_make_button(&"jump", "JUMP", &"jump")
 	_make_button(&"dash", "DASH", &"dash")
 	_make_button(&"interact", "E", &"interact")
 	_make_button(&"reload", "R", &"reload")
-	_make_button(&"swap", "ARMA", &"swap_weapon")
-	_make_button(&"throw", "LANZAR", &"throw")
+	_make_button(&"swap", "SWAP", &"swap_weapon")
+	_make_button(&"throw", "THROW", &"throw")
 	_canvas.widgets = _widgets
 	Events.settings_changed.connect(_apply_settings)
 	Events.pause_changed.connect(_on_pause_changed)
@@ -121,7 +120,7 @@ func _apply_settings() -> void:
 	_layout()
 
 
-## Coloca joysticks y botones según el tamaño de pantalla y la opción de tamaño.
+## Positions joysticks and buttons by screen size and the size option.
 func _layout() -> void:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	var factor: float = float(SaveSystem.get_setting("touch_scale", 1.0))
@@ -152,7 +151,7 @@ func _layout() -> void:
 	_canvas.queue_redraw()
 
 
-# ------------------------------------------------------------ Entrada
+# ------------------------------------------------------------ Input
 func _input(event: InputEvent) -> void:
 	if not _active:
 		return
@@ -168,8 +167,8 @@ func _input(event: InputEvent) -> void:
 		_touch_move(drag.index, drag.position)
 		return
 	if GameManager.is_mobile():
-		return  # En móvil el toque ya genera eventos de ratón emulados: se ignoran
-	# Prueba en escritorio: el ratón actúa como un dedo
+		return  # On mobile, touch already generates emulated mouse events: ignore them
+	# Desktop testing: the mouse acts as a finger
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 	if mouse_button != null and mouse_button.button_index == MOUSE_BUTTON_LEFT:
 		if mouse_button.pressed:
@@ -183,7 +182,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _touch_down(index: int, position: Vector2) -> void:
-	# Primero los botones (tienen prioridad sobre las zonas de los joysticks)
+	# Buttons first (they take priority over the joystick zones)
 	for item: Variant in _widgets:
 		var widget: Widget = item as Widget
 		if not widget.is_stick and not widget.is_active() \
@@ -196,7 +195,7 @@ func _touch_down(index: int, position: Vector2) -> void:
 		var widget: Widget = item as Widget
 		if widget.is_stick and not widget.is_active() and widget.zone.has_point(position):
 			widget.touch_index = index
-			widget.center = position  # Joystick flotante: nace donde pones el dedo
+			widget.center = position  # Floating joystick: spawns where the finger lands
 			widget.knob = Vector2.ZERO
 			_canvas.queue_redraw()
 			return
@@ -245,7 +244,7 @@ func _apply_stick(widget: Widget) -> void:
 		else:
 			Input.action_release("crouch")
 	else:
-		# El jugador ignora vectores menores que su zona muerta y conserva la última dirección
+		# The player ignores vectors below its dead zone and keeps the last direction
 		Events.touch_aim_changed.emit(v, v.length() > FIRE_THRESHOLD)
 
 
@@ -254,7 +253,7 @@ func _on_pause_changed(is_paused: bool) -> void:
 		_release_all()
 
 
-## Suelta todo (al pausar, ocultar o salir) para no dejar acciones "pegadas".
+## Releases everything (on pause, hide or exit) so no actions stay stuck.
 func _release_all() -> void:
 	for action_name: String in ACTIONS:
 		Input.action_release(action_name)

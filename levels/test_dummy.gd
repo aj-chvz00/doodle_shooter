@@ -1,8 +1,8 @@
 class_name TestDummy
 extends Node2D
-## Muñeco de práctica: muestra el daño recibido y permite comprobar las
-## resistencias (blindado = resiste balas, débil a explosiones; ignífugo = resiste
-## fuego). Revive a los pocos segundos. Se sustituirá por enemigos reales (Parte 5).
+## Practice dummy: shows the damage taken and lets you check resistances
+## (armored = resists bullets, weak to explosions; fireproof = resists fire).
+## Revives after a few seconds. To be replaced by real enemies (Part 5).
 
 const MAX_HEALTH: int = 300
 const RESPAWN_DELAY: float = 2.5
@@ -17,7 +17,7 @@ const POPUP_FONT_SIZE: int = 22
 const BURN_POPUP_INTERVAL: float = 0.5
 const OUTLINE: Color = Color(0.1, 0.1, 0.15)
 
-var label_text: String = "Muñeco"
+var label_text: String = "Dummy"
 var resist_bullet: float = 1.0
 var resist_explosion: float = 1.0
 var resist_fire: float = 1.0
@@ -145,7 +145,7 @@ func _draw() -> void:
 		DoodleDraw.ellipse(self, Vector2(0.0, -48.0), Vector2(radius, radius),
 				Color(0.85, 0.2, 0.2) if i % 2 == 0 else Color.WHITE, OUTLINE, 1.8, 0.5, 20 + i)
 	DoodleDraw.ellipse(self, Vector2(0.0, -90.0), Vector2(12.0, 12.0), Color(0.95, 0.9, 0.75), OUTLINE, 2.4, 0.8, 30)
-	# Barra de vida y nombre
+	# Health bar and name
 	var ratio: float = health.get_ratio() if health != null else 1.0
 	draw_rect(Rect2(-BAR_WIDTH * 0.5, BAR_Y, BAR_WIDTH, 7.0), Color(1.0, 1.0, 1.0, 0.8))
 	draw_rect(Rect2(-BAR_WIDTH * 0.5, BAR_Y, BAR_WIDTH * ratio, 7.0), Color(0.85, 0.2, 0.2))

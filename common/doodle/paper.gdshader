@@ -1,4 +1,4 @@
-// Papel cuadriculado de cuaderno con grano y viñeta. Se aplica a un ColorRect a pantalla completa.
+// Grid notebook paper with grain and vignette. Applied to a full-screen ColorRect.
 shader_type canvas_item;
 
 uniform vec4 paper_color : source_color = vec4(0.96, 0.94, 0.86, 1.0);

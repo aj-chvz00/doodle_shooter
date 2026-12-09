@@ -1,8 +1,8 @@
 class_name DoodleShapes
 extends RefCounted
-## Dibujos reutilizables hechos con DoodleDraw: corazón, sombreros de skins, llamas
-## y las 13 armas. Las armas se dibujan con el origen en la MANO apuntando a +X.
-## Cada arma se define en su tamaño "natural" (NATURAL_WIDTH) y se escala con size.x.
+## Reusable drawings made with DoodleDraw: heart, skin hats, flames
+## and the 13 weapons. Weapons are drawn with the origin at the HAND pointing along +X.
+## Each weapon is defined at its "natural" size (NATURAL_WIDTH) and scaled with size.x.
 
 const HEART_POINTS: int = 24
 const DEFAULT_NATURAL_WIDTH: float = 36.0
@@ -20,7 +20,7 @@ const RED_COLOR: Color = Color(0.82, 0.30, 0.26)
 const FLAME_OUTLINE: Color = Color(0.5, 0.15, 0.05)
 const SKIN_PAPER_COLOR: Color = Color(1.0, 0.93, 0.80)
 
-## Ancho natural (en px) del dibujo de cada arma.
+## Natural width (in px) of each weapon drawing.
 const NATURAL_WIDTH: Dictionary = {
 	&"beretta": 36.0, &"uzi": 38.0, &"mp5": 48.0, &"ar15": 56.0, &"ak47": 58.0,
 	&"fal": 60.0, &"scar_l": 56.0, &"m249": 72.0, &"minigun": 64.0,
@@ -43,7 +43,7 @@ static func draw_heart(ci: CanvasItem, center: Vector2, size: float, fill: Color
 	DoodleDraw.shape(ci, points, fill, outline, 1.8, 0.3, seed_value)
 
 
-## Llama dibujada a mano: base en `base`, punta hacia arriba.
+## Hand-drawn flame: base at `base`, tip pointing up.
 static func draw_flame(ci: CanvasItem, base: Vector2, height: float, width: float, seed_value: int,
 		outer: Color = ORANGE_COLOR, inner: Color = YELLOW_COLOR) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -61,7 +61,7 @@ static func draw_flame(ci: CanvasItem, base: Vector2, height: float, width: floa
 	DoodleDraw.shape(ci, inner_points, inner, Color(inner, 0.0), 1.0, 0.3, seed_value + 1)
 
 
-## Accesorio de cabeza según SkinData.hat_kind (helmet, hat_tie, cowboy_hat, ninja_band).
+## Head accessory according to SkinData.hat_kind (helmet, hat_tie, cowboy_hat, ninja_band).
 static func draw_hat(ci: CanvasItem, kind: StringName, head: Vector2, r: float, skin: SkinData) -> void:
 	var outline: Color = skin.outline_color
 	match kind:
@@ -101,9 +101,9 @@ static func draw_hat(ci: CanvasItem, kind: StringName, head: Vector2, r: float, 
 			pass
 
 
-# --------------------------------------------------------------- Armas
-## Dibuja un arma con el origen en la mano. size.x escala el dibujo natural.
-## `angle` rota el arma (enemigos); `mirror` la refleja en Y para que no quede boca abajo.
+# --------------------------------------------------------------- Weapons
+## Draws a weapon with the origin at the hand. size.x scales the natural drawing.
+## `angle` rotates the weapon (enemies); `mirror` flips it on Y so it is not upside down.
 static func draw_weapon(ci: CanvasItem, kind: StringName, size: Vector2, origin: Vector2 = Vector2.ZERO,
 		seed_value: int = 7, angle: float = 0.0, mirror: bool = false) -> void:
 	var k: float = size.x / natural_width(kind)

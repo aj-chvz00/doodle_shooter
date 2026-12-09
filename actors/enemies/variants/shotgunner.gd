@@ -1,7 +1,7 @@
 class_name Shotgunner
 extends BaseEnemy
-## Escopetero: abanico de balas (cono) a corto alcance. Antes de disparar muestra
-## los bordes del cono para que se vea por dónde pasarán las balas.
+## Shotgunner: fan of bullets (cone) at short range. Before firing, it shows
+## the cone edges so the player can see where the bullets will pass.
 
 const CONE_LENGTH: float = 220.0
 const HAT_COLOR: Color = Color(0.45, 0.28, 0.12)

@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="DOODLE SHOOTER"
-config/description="Run & gun 2D estilo garabato de cuaderno con bullet hell ligero."
+config/description="2D run & gun in a notebook doodle style with light bullet hell."
 run/main_scene="res://main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")

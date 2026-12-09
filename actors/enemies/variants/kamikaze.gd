@@ -1,7 +1,7 @@
 class_name Kamikaze
 extends BaseEnemy
-## Kamikaze: corre hacia el jugador y explota. Parpadea y se oye un aviso antes de
-## detonar; la explosión es de área (se esquiva alejándose o con dash).
+## Kamikaze: runs at the player and explodes. Flashes and a warning sounds before
+## detonating; the explosion is area-based (dodge by backing away or dashing).
 
 const BLAST_RADIUS: float = 100.0
 const BLAST_DAMAGE: int = 2
@@ -35,11 +35,11 @@ func on_attack_end() -> void:
 
 func _perform_attack() -> void:
 	Explosion.spawn(get_parent(), global_position + Vector2(0.0, -BLAST_HEIGHT), BLAST_RADIUS, BLAST_DAMAGE, false)
-	health.take_damage(health.max_health)  # Se autodestruye (activa el estado de muerte)
+	health.take_damage(health.max_health)  # Self-destructs (triggers the death state)
 
 
 func _draw_accessories(_head: Vector2, neck_y: float, hip_y: float, s: float) -> void:
-	# Chaleco con dinamita
+	# Dynamite vest
 	for i: int in 3:
 		var x: float = (-6.0 + 6.0 * float(i)) * s
 		var stick: PackedVector2Array = DoodleDraw.rect_points(Rect2(Vector2(x - 2.0 * s, neck_y + 3.0 * s), Vector2(4.0, (hip_y - neck_y) - 6.0 * s)))

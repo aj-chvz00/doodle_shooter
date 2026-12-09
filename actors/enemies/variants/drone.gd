@@ -1,7 +1,7 @@
 class_name Drone
 extends BaseEnemy
-## Dron/Volador: vuela en patrones senoidales sobre el jugador y dispara patrones
-## circulares (anillo y espiral) de bullet hell. Sin gravedad.
+## Drone/Flyer: flies in sine-wave patterns above the player and fires
+## circular bullet-hell patterns (ring and spiral). No gravity.
 
 const SWAY_X: float = 230.0
 const SWAY_Y: float = 36.0
@@ -26,7 +26,7 @@ func _build_extra() -> void:
 
 
 func apply_gravity(_delta: float) -> void:
-	pass  # Vuela
+	pass  # Flies
 
 
 func stop(delta: float) -> void:
@@ -74,15 +74,15 @@ func _fly_to(desired: Vector2, delta: float, speed_scale: float) -> void:
 func _draw_body() -> void:
 	var outline: Color = DoodleDraw.OUTLINE_COLOR
 	var spin: int = floori(_anim_time * ROTOR_FPS) % 2
-	# Patines
+	# Skids
 	DoodleDraw.line(self, Vector2(-12.0, 11.0), Vector2(12.0, 11.0), outline, 2.4, 0.4, 651)
-	# Cuerpo
+	# Body
 	DoodleDraw.ellipse(self, Vector2.ZERO, Vector2(17.0, 11.0), data.body_color, outline, 2.6, 0.8, 652)
-	# Mástil y rotor (alterna dos anchos para dar sensación de giro)
+	# Mast and rotor (alternates two widths to suggest spinning)
 	DoodleDraw.line(self, Vector2(0.0, -10.0), Vector2(0.0, -16.0), outline, 2.4, 0.3, 653)
 	var half_blade: float = 22.0 if spin == 0 else 14.0
 	DoodleDraw.line(self, Vector2(-half_blade, -17.0), Vector2(half_blade, -17.0), outline, 3.0, 0.5, 654)
-	# Ojo (se enciende al atacar)
+	# Eye (lights up when attacking)
 	var glow: float = 4.0 + (5.0 * telegraph_ratio if is_telegraphing else 0.0)
 	draw_circle(EYE_POS, glow + 2.0, Color(WARNING_COLOR, 0.35 if is_telegraphing else 0.0))
 	draw_circle(EYE_POS, 3.2, WARNING_COLOR)

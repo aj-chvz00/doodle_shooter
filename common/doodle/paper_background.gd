@@ -1,7 +1,7 @@
 class_name PaperBackground
 extends CanvasLayer
-## Fondo de cuaderno cuadriculado a pantalla completa (shader paper.gdshader).
-## set_scroll() desplaza la cuadrícula para dar sensación de parallax.
+## Full-screen grid notebook background (paper.gdshader shader).
+## set_scroll() shifts the grid to give a parallax feel.
 
 const SHADER_PATH: String = "res://common/doodle/paper.gdshader"
 const LAYER_INDEX: int = -100

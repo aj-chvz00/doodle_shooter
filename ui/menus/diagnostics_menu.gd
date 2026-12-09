@@ -1,7 +1,7 @@
 class_name DiagnosticsMenu
 extends MenuScreen
-## Pantalla de diagnóstico (solo compilaciones de depuración): plataforma, datos
-## cargados y resultado de la autoprueba de main.gd.
+## Diagnostics screen (debug builds only): platform, loaded data and the
+## main.gd self-test result.
 
 var _tests_text: String = ""
 
@@ -13,17 +13,17 @@ static func create(tests_text: String) -> DiagnosticsMenu:
 
 
 func _title() -> String:
-	return "DIAGNÓSTICO"
+	return "DIAGNOSTICS"
 
 
 func _populate() -> void:
-	var info: String = "Sistema: %s | Móvil: %s | Táctil: %s | Salir: %s\nMonedas: %d | Skins: %d | Armas: %d | Enemigos: %d | Powerups: %d | Vehículos: %d" % [
+	var info: String = "System: %s | Mobile: %s | Touch: %s | Quit: %s\nCoins: %d | Skins: %d | Weapons: %d | Enemies: %d | Powerups: %d | Vehicles: %d" % [
 		OS.get_name(), GameManager.is_mobile(), GameManager.touch_controls_enabled(), GameManager.can_quit(),
 		SaveSystem.get_coins(), GameManager.skins.size(), GameManager.weapons.size(), GameManager.enemies.size(),
 		GameManager.powerups.size(), GameManager.vehicles.size()]
 	content.add_child(UiKit.make_label(info, 16))
 	content.add_child(UiKit.make_label(_tests_text, 16, Color(0.05, 0.35, 0.1)))
-	content.add_child(UiKit.make_button("Probar sonido", _play_test_sound, Vector2(260.0, 44.0)))
+	content.add_child(UiKit.make_button("Test sound", _play_test_sound, Vector2(260.0, 44.0)))
 	add_back_button()
 
 

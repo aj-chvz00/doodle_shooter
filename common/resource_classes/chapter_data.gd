@@ -1,6 +1,6 @@
 class_name ChapterData
 extends Resource
-## Capítulo (parodia) dentro de un mundo.
+## Chapter (parody) within a world.
 
 @export var id: StringName = &""
 @export var title: String = ""

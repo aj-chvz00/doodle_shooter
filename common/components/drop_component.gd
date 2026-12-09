@@ -1,7 +1,7 @@
 class_name DropComponent
 extends Node
-## Botín al morir. No instancia nada: avisa por Events.drop_requested y el
-## nivel (Parte 7) crea monedas/items. Mantiene desacoplado al enemigo.
+## Loot on death. Instantiates nothing: it signals via Events.drop_requested and the
+## level (Part 7) creates coins/items. Keeps the enemy decoupled.
 
 @export var coin_reward: int = 0
 ## Cada entrada: {"id": StringName, "chance": 0.0-1.0}

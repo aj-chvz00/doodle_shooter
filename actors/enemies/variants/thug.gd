@@ -1,6 +1,6 @@
 class_name Thug
 extends BaseEnemy
-## Matón Básico: pistola, dispara en línea recta, patrulla. Pañuelo rojo.
+## Basic Thug: pistol, fires in a straight line, patrols. Red bandana.
 
 const BANDANA_COLOR: Color = Color(0.85, 0.15, 0.15)
 

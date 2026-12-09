@@ -1,8 +1,8 @@
 class_name Bomber
 extends BaseEnemy
-## Lanzagranadas/Bomber: lanza granadas en arco que explotan tras unos instantes y
-## dejan una zona de explosión. Débil a balas. Antes de lanzar marca en el suelo
-## dónde caerá (se fija al 60 % del aviso para poder esquivar).
+## Grenadier/Bomber: throws arcing grenades that explode after a moment and
+## leave an explosion zone. Weak to bullets. Before throwing, it marks on the ground
+## where the grenade will land (locked at 60 % of the warning so the player can dodge).
 
 const LOCK_RATIO: float = 0.6
 const FLIGHT_SPEED: float = 420.0
@@ -37,7 +37,7 @@ func _perform_attack() -> void:
 	AudioManager.play_sfx(attack_sfx, -2.0)
 
 
-## Velocidad inicial para que el proyectil llegue a `to` bajo gravedad constante.
+## Initial velocity so the projectile reaches `to` under constant gravity.
 func _ballistic_velocity(from: Vector2, to: Vector2, gravity: float) -> Vector2:
 	var delta: Vector2 = to - from
 	var flight_time: float = clampf(delta.length() / FLIGHT_SPEED, MIN_FLIGHT_TIME, MAX_FLIGHT_TIME)

@@ -1,8 +1,8 @@
 class_name LevelHud
 extends CanvasLayer
-## HUD del nivel: corazones, arma y munición, recarga, monedas, powerups con
-## temporizador, medidor de progreso, barra de jefe, vida del vehículo, cartel de
-## inicio y menú de pausa. Todo se actualiza por señales de Events.
+## Level HUD: hearts, weapon and ammo, reload, coins, timed powerups, progress
+## meter, boss bar, vehicle health, intro banner and pause menu. Everything
+## updates through Events signals.
 
 const HEART_SPACING: float = 30.0
 const HEART_SIZE: float = 11.0
@@ -18,7 +18,7 @@ const DIALOGUE_WIDTH: float = 640.0
 const DIALOGUE_BOTTOM_OFFSET: float = -90.0
 
 
-# ----------------------------------------------------------- Controles propios
+# ----------------------------------------------------------- Custom controls
 class HeartsBar extends Control:
 	var current: int = 0
 	var maximum: int = 0
@@ -68,7 +68,7 @@ class ProgressTrack extends Control:
 		var right: float = size.x - 16.0
 		DoodleDraw.line(self, Vector2(left, y), Vector2(right, y), UiKit.INK, 4.0, 0.8, 71)
 		DoodleDraw.line(self, Vector2(left, y), Vector2(lerpf(left, right, ratio), y), Color(0.3, 0.75, 0.35), 6.0, 0.6, 72)
-		# Bandera de meta y cabeza del jugador
+		# Goal flag and player head
 		DoodleDraw.line(self, Vector2(right, y), Vector2(right, y - 14.0), UiKit.INK, 3.0, 0.3, 73)
 		DoodleDraw.shape(self, PackedVector2Array([Vector2(right, y - 14.0), Vector2(right + 12.0, y - 9.0), Vector2(right, y - 4.0)]), Color(1.0, 0.8, 0.2), UiKit.INK, 1.6, 0.3, 74)
 		DoodleDraw.ellipse(self, Vector2(lerpf(left, right, ratio), y), Vector2(8.0, 8.0), Color(1.0, 0.93, 0.8), UiKit.INK, 2.2, 0.4, 75)
@@ -86,7 +86,7 @@ class BossBar extends Control:
 		draw_rect(bar, UiKit.INK, false, 2.5)
 
 
-# --------------------------------------------------------------- Estado
+# --------------------------------------------------------------- State
 var _root: Control
 var _hearts: HeartsBar
 var _weapon_label: Label
@@ -174,10 +174,10 @@ func _build_top_right() -> void:
 	box.offset_top = MARGIN * 0.5
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(box)
-	_coin_label = UiKit.make_label("Monedas: 0", 24, Color(0.55, 0.38, 0.05))
+	_coin_label = UiKit.make_label("Coins: 0", 24, Color(0.55, 0.38, 0.05))
 	_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(_coin_label)
-	box.add_child(UiKit.make_button("Pausa", _toggle_pause, Vector2(110.0, 44.0)))
+	box.add_child(UiKit.make_button("Pause", _toggle_pause, Vector2(110.0, 44.0)))
 
 
 func _build_top_center() -> void:
@@ -255,17 +255,17 @@ func _build_pause_menu() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
-	var title: Label = UiKit.make_label("PAUSA", 40)
+	var title: Label = UiKit.make_label("PAUSED", 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	box.add_child(UiKit.make_button("Continuar", func() -> void: GameManager.set_paused(false)))
-	box.add_child(UiKit.make_button("Reiniciar nivel", func() -> void: Events.screen_requested.emit(&"restart_level", {})))
-	box.add_child(UiKit.make_button("Menú principal", func() -> void: GameManager.return_to_menu()))
+	box.add_child(UiKit.make_button("Resume", func() -> void: GameManager.set_paused(false)))
+	box.add_child(UiKit.make_button("Restart level", func() -> void: Events.screen_requested.emit(&"restart_level", {})))
+	box.add_child(UiKit.make_button("Main menu", func() -> void: GameManager.return_to_menu()))
 
 
 # ------------------------------------------------------------------ API
 func show_intro(level: LevelData) -> void:
-	_intro.text = "NIVEL %s\n%s" % [level.id, level.title]
+	_intro.text = "LEVEL %s\n%s" % [level.id, level.title]
 	if level.intro_text != "":
 		_intro.text += "\n\n" + level.intro_text
 	_intro.modulate.a = 1.0
@@ -287,7 +287,7 @@ func _toggle_pause() -> void:
 		GameManager.set_paused(false)
 
 
-# ------------------------------------------------------------ Señales
+# ------------------------------------------------------------ Signals
 func _on_pause_changed(is_paused: bool) -> void:
 	_pause_overlay.visible = is_paused and GameManager.state == GameManager.GameState.PAUSED
 
@@ -316,7 +316,7 @@ func _on_reload_started(duration: float) -> void:
 
 
 func _on_coin_collected(_amount: int) -> void:
-	_coin_label.text = "Monedas: %d" % GameManager.run_coins
+	_coin_label.text = "Coins: %d" % GameManager.run_coins
 
 
 func _on_powerup_started(data: PowerupData, duration: float) -> void:
@@ -356,7 +356,7 @@ func _on_boss_defeated() -> void:
 	_boss.visible = false
 
 
-## Líneas de diálogo del jefe, una tras otra.
+## Boss dialogue lines, one after another.
 func _on_boss_dialogue(lines: PackedStringArray) -> void:
 	if _dialogue_tween != null:
 		_dialogue_tween.kill()
@@ -371,7 +371,7 @@ func _on_boss_dialogue(lines: PackedStringArray) -> void:
 
 
 func _on_vehicle_entered(vehicle_name: String) -> void:
-	_vehicle_label.text = "%s  (E para bajar)" % vehicle_name
+	_vehicle_label.text = "%s  (E to exit)" % vehicle_name
 
 
 func _on_vehicle_exited() -> void:
@@ -380,4 +380,4 @@ func _on_vehicle_exited() -> void:
 
 func _on_vehicle_health_changed(current: int, maximum: int) -> void:
 	if _vehicle_label.text != "":
-		_vehicle_label.text = "Vehículo %d / %d  (E para bajar)" % [current, maximum]
+		_vehicle_label.text = "Vehicle %d / %d  (E to exit)" % [current, maximum]

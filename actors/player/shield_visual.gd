@@ -1,7 +1,7 @@
 class_name ShieldVisual
 extends Node2D
-## Burbuja de papel alrededor del jugador mientras le queden golpes de escudo.
-## Muestra un punto por cada golpe restante.
+## Paper bubble around the player while shield hits remain.
+## Shows one dot per remaining hit.
 
 const RADIUS: float = 34.0
 const PIP_RADIUS: float = 3.0

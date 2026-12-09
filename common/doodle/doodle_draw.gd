@@ -1,9 +1,9 @@
 class_name DoodleDraw
 extends RefCounted
-## Utilidades de dibujo "a mano": trazos con jitter determinista (misma semilla =
-## mismo garabato, sin parpadeo), doble trazo tipo lápiz, relleno desfasado tipo
-## marcador, rayado de sombreado y material "boil" (shader de temblor).
-## Todas las funciones dibujan sobre un CanvasItem y deben llamarse desde su _draw().
+## Hand-drawn utilities: strokes with deterministic jitter (same seed =
+## same doodle, no flicker), double pencil stroke, offset marker-style fill,
+## shading hatching and the "boil" material (wobble shader).
+## All functions draw on a CanvasItem and must be called from its _draw().
 
 const OUTLINE_COLOR: Color = Color(0.1, 0.1, 0.15)
 const DEFAULT_WIDTH: float = 2.5
@@ -21,14 +21,14 @@ static var _boil_shader: Shader
 static var _shared_boil: ShaderMaterial
 
 
-## Un único material compartido (proyectiles, efectos) para no crear uno por nodo.
+## A single shared material (projectiles, effects) to avoid creating one per node.
 static func shared_boil_material() -> ShaderMaterial:
 	if _shared_boil == null:
 		_shared_boil = make_boil_material()
 	return _shared_boil
 
 
-## Material de temblor a mano. Asignar al nodo raíz del dibujo; los hijos usan
+## Hand-wobble material. Assign to the drawing's root node; children use
 ## use_parent_material = true.
 static func make_boil_material(amplitude: float = DEFAULT_BOIL_AMPLITUDE, fps: float = DEFAULT_BOIL_FPS) -> ShaderMaterial:
 	if _boil_shader == null:
@@ -40,7 +40,7 @@ static func make_boil_material(amplitude: float = DEFAULT_BOIL_AMPLITUDE, fps: f
 	return material
 
 
-## Desplaza cada punto de forma pseudoaleatoria pero determinista.
+## Offsets each point pseudo-randomly but deterministically.
 static func wobble(points: PackedVector2Array, amount: float, seed_value: int) -> PackedVector2Array:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -68,7 +68,7 @@ static func ellipse_points(center: Vector2, radii: Vector2, segments: int = ELLI
 	return points
 
 
-## Trazo de lápiz: línea principal + segundo trazo fino y desfasado.
+## Pencil stroke: main line + a thin, offset second stroke.
 static func stroke(ci: CanvasItem, points: PackedVector2Array, color: Color = OUTLINE_COLOR,
 		width: float = DEFAULT_WIDTH, closed: bool = false, jitter: float = DEFAULT_JITTER,
 		seed_value: int = 0) -> void:
@@ -84,7 +84,7 @@ static func stroke(ci: CanvasItem, points: PackedVector2Array, color: Color = OU
 	ci.draw_polyline(second_line, faded, width * SECOND_STROKE_WIDTH_FACTOR, true)
 
 
-## Relleno plano (marcador) con el contorno encima.
+## Flat (marker) fill with the outline on top.
 static func shape(ci: CanvasItem, points: PackedVector2Array, fill: Color, outline: Color = OUTLINE_COLOR,
 		width: float = DEFAULT_WIDTH, jitter: float = DEFAULT_JITTER, seed_value: int = 0) -> void:
 	if fill.a > 0.0 and points.size() >= 3:
@@ -102,7 +102,7 @@ static func line(ci: CanvasItem, from: Vector2, to: Vector2, color: Color = OUTL
 	stroke(ci, PackedVector2Array([from, from.lerp(to, 0.5), to]), color, width, false, jitter, seed_value)
 
 
-## Rayado diagonal (sombreado de lápiz) dentro de un rectángulo.
+## Diagonal hatching (pencil shading) inside a rectangle.
 static func hatch_rect(ci: CanvasItem, rect: Rect2, color: Color, spacing: float = 7.0,
 		width: float = 1.2, jitter: float = 0.6, seed_value: int = 0) -> void:
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0 or spacing <= 0.5:

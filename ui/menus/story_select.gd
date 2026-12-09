@@ -1,7 +1,7 @@
 class_name StorySelect
 extends MenuScreen
-## Modo Historia: capítulo con sus niveles, candados y estrellas. Con varios
-## capítulos aparecen flechas para cambiar.
+## Story mode: a chapter with its levels, locks and stars. With several
+## chapters, arrows appear to switch between them.
 
 const LEVEL_BUTTON_SIZE: Vector2 = Vector2(440.0, 50.0)
 const STAR_SIZE: float = 30.0
@@ -13,7 +13,7 @@ var _body: VBoxContainer
 
 
 func _title() -> String:
-	return "HISTORIA"
+	return "STORY"
 
 
 func _populate() -> void:
@@ -29,7 +29,7 @@ func _rebuild() -> void:
 	for child: Node in _body.get_children():
 		child.queue_free()
 	if _chapters.is_empty():
-		_body.add_child(UiKit.make_label("(sin capítulos cargados)", 22))
+		_body.add_child(UiKit.make_label("(no chapters loaded)", 22))
 		return
 	var chapter: ChapterData = _chapters[_index]
 	var header: HBoxContainer = HBoxContainer.new()
@@ -39,7 +39,7 @@ func _rebuild() -> void:
 	var previous: Button = UiKit.make_button("<", _change_chapter.bind(-1), ARROW_SIZE)
 	previous.disabled = _index == 0
 	header.add_child(previous)
-	var title: Label = UiKit.make_label("Cap. %d: %s" % [chapter.chapter_index, chapter.title], 28, Color(0.7, 0.2, 0.15))
+	var title: Label = UiKit.make_label("Ch. %d: %s" % [chapter.chapter_index, chapter.title], 28, Color(0.7, 0.2, 0.15))
 	title.custom_minimum_size = Vector2(380.0, 0.0)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.add_child(title)
@@ -60,10 +60,10 @@ func _level_row(chapter: ChapterData, level: LevelData) -> HBoxContainer:
 	var text: String = "%s  %s" % [level.id, level.title]
 	var playable: bool = true
 	if not level.implemented:
-		text += "   [próximamente]"
+		text += "   [coming soon]"
 		playable = false
 	elif not GameManager.is_level_unlocked(level):
-		text += "   [bloqueado]"
+		text += "   [locked]"
 		playable = false
 	var button: Button = UiKit.make_button(text, _start.bind(chapter, level), LEVEL_BUTTON_SIZE)
 	button.disabled = not playable

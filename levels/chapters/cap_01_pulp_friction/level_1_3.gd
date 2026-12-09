@@ -1,6 +1,6 @@
 class_name Level_1_3
 extends BaseLevel
-## Nivel 1-3: SKELETON (to be designed). LevelData.implemented = false.
+## Level 1-3: SKELETON (to be designed). LevelData.implemented = false.
 ## TODO: build the level with the add_* helpers of BaseLevel (see level_1_1.gd).
 
 func _build_level() -> void:

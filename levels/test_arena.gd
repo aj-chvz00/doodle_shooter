@@ -1,8 +1,8 @@
 class_name TestArena
 extends Node2D
-## Arena de pruebas (Partes 3-4): plataformas, túnel bajo, pinchos, expositor con
-## las 13 armas y muñecos de práctica. Se sustituye por niveles reales en la
-## Parte 7. ESC / botón Atrás vuelve al menú.
+## Test arena (Parts 3-4): platforms, low tunnel, spikes, a rack with all
+## 13 weapons and practice dummies. Replaced by real levels in Part 7.
+## ESC / Back button returns to the menu.
 
 const GROUND_Y: float = 600.0
 const WORLD_WIDTH: float = 5400.0
@@ -23,7 +23,7 @@ const RACK_STEP: float = 110.0
 const SKIN_IDS: PackedStringArray = ["doodle_soldier", "sharp_agent", "pen_cowboy", "notebook_ninja"]
 const RACK_WEAPONS: PackedStringArray = ["beretta", "uzi", "mp5", "ar15", "ak47", "fal", "scar_l",
 		"m249", "minigun", "rocket_launcher", "flamethrower", "grenade", "molotov"]
-const HELP_TEXT: String = "A/D mover | ESPACIO/W saltar | S agacharse | SHIFT dash | Ratón apuntar y disparar (clic izq.)\nE recoger arma | Q cambiar arma | R recargar | G o clic der. lanzar granada/molotov\n1-4 skins | 5 doble salto | 6 jeep | 7 avioneta | E subir/bajar vehículo | T reaparecer enemigos | ESC menú\nPowerups: salta a por las insignias sobre el expositor\nEnemigos a la derecha del todo (x > 3400): esquiva sus patrones de balas con el dash"
+const HELP_TEXT: String = "A/D move | SPACE/W jump | S crouch | SHIFT dash | Mouse aim and shoot (left click)\nE pick up weapon | Q swap weapon | R reload | G or right click throw grenade/molotov\n1-4 skins | 5 double jump | 6 jeep | 7 paper plane | E enter/exit vehicle | T respawn enemies | ESC menu\nPowerups: jump up to the badges above the rack\nEnemies at the far right (x > 3400): dodge their bullet patterns with the dash"
 const ENEMY_SPAWNS: Array[Dictionary] = [
 	{"id": &"thug", "x": 3450.0, "y": 600.0},
 	{"id": &"shotgunner", "x": 3700.0, "y": 600.0},
@@ -41,11 +41,11 @@ const POWERUP_START_X: float = 300.0
 const POWERUP_STEP: float = 100.0
 const POWERUP_HEIGHT: float = 95.0
 const VEHICLE_SPAWN_OFFSET: Vector2 = Vector2(130.0, 0.0)
-const NO_WEAPON_TEXT: String = "Sin arma"
+const NO_WEAPON_TEXT: String = "No weapon"
 const INFINITE_TEXT: String = "INF"
 
 
-# Dibujo de pinchos (clase interna)
+# Spike drawing (inner class)
 class SpikeDraw extends Node2D:
 	var width: float = 100.0
 
@@ -108,7 +108,7 @@ func _build_level() -> void:
 	add_child(DoodlePlatform.create(Rect2(0.0, GROUND_Y, WORLD_WIDTH, GROUND_HEIGHT), Color(0.80, 0.88, 0.74)))
 	add_child(DoodlePlatform.create(Rect2(-WALL_THICKNESS, GROUND_Y - WALL_HEIGHT + GROUND_HEIGHT, WALL_THICKNESS, WALL_HEIGHT), Color(0.85, 0.8, 0.7)))
 	add_child(DoodlePlatform.create(Rect2(WORLD_WIDTH, GROUND_Y - WALL_HEIGHT + GROUND_HEIGHT, WALL_THICKNESS, WALL_HEIGHT), Color(0.85, 0.8, 0.7)))
-	# Escalera de plataformas (saltos y doble salto)
+	# Platform staircase (jumps and double jump)
 	var steps: Array[Rect2] = [
 		Rect2(1750.0, 490.0, 160.0, 24.0),
 		Rect2(2000.0, 390.0, 160.0, 24.0),
@@ -116,7 +116,7 @@ func _build_level() -> void:
 	]
 	for rect: Rect2 in steps:
 		add_child(DoodlePlatform.create(rect, Color(0.95, 0.85, 0.55)))
-	# Túnel bajo: solo se pasa agachado (hueco de 40 px, agachado mide 32)
+	# Low tunnel: only passable while crouching (40 px gap, crouched height is 32)
 	add_child(DoodlePlatform.create(Rect2(2450.0, 470.0, 300.0, 90.0), Color(0.78, 0.75, 0.9)))
 	_add_spikes(Vector2(2800.0, GROUND_Y), 120.0)
 	add_child(DoodlePlatform.create(Rect2(4600.0, 380.0, 220.0, 24.0), Color(0.95, 0.85, 0.55)))
@@ -135,11 +135,11 @@ func _build_weapon_rack() -> void:
 
 func _build_dummies() -> void:
 	var plain: Color = Color(0.95, 0.85, 0.6)
-	add_child(TestDummy.create(Vector2(1650.0, GROUND_Y), "Muñeco", 1.0, 1.0, 1.0, plain))
-	add_child(TestDummy.create(Vector2(2330.0, 290.0), "Muñeco en altura", 1.0, 1.0, 1.0, plain))
-	add_child(TestDummy.create(Vector2(3000.0, GROUND_Y), "Blindado (balas x0.4, explosión x1.6)", 0.4, 1.6, 1.0, Color(0.6, 0.65, 0.72)))
-	add_child(TestDummy.create(Vector2(3120.0, GROUND_Y), "Ignífugo (fuego x0.1)", 1.0, 1.0, 0.1, Color(0.6, 0.78, 0.95)))
-	add_child(TestDummy.create(Vector2(3240.0, GROUND_Y), "Muñeco", 1.0, 1.0, 1.0, plain))
+	add_child(TestDummy.create(Vector2(1650.0, GROUND_Y), "Dummy", 1.0, 1.0, 1.0, plain))
+	add_child(TestDummy.create(Vector2(2330.0, 290.0), "Elevated dummy", 1.0, 1.0, 1.0, plain))
+	add_child(TestDummy.create(Vector2(3000.0, GROUND_Y), "Armored (bullets x0.4, explosion x1.6)", 0.4, 1.6, 1.0, Color(0.6, 0.65, 0.72)))
+	add_child(TestDummy.create(Vector2(3120.0, GROUND_Y), "Fireproof (fire x0.1)", 1.0, 1.0, 0.1, Color(0.6, 0.78, 0.95)))
+	add_child(TestDummy.create(Vector2(3240.0, GROUND_Y), "Dummy", 1.0, 1.0, 1.0, plain))
 
 
 func _build_powerups() -> void:
@@ -233,7 +233,7 @@ func _build_hud() -> void:
 	_coin_label.position = Vector2(16.0, 152.0)
 	_coin_label.add_theme_font_size_override("font_size", 22)
 	_coin_label.add_theme_color_override("font_color", Color(0.55, 0.38, 0.05))
-	_coin_label.text = "Monedas: 0"
+	_coin_label.text = "Coins: 0"
 	layer.add_child(_coin_label)
 	_powerup_label = Label.new()
 	_powerup_label.position = Vector2(16.0, 184.0)
@@ -267,7 +267,7 @@ func _on_camera_shake(strength: float, duration: float) -> void:
 		_shake_time = duration
 
 
-# Las monedas se crean en diferido: el drop ocurre dentro de callbacks de física
+# Coins are created deferred: the drop happens inside physics callbacks
 func _on_drop_requested(item_id: StringName, world_position: Vector2) -> void:
 	var item: Node2D = ItemSpawner.create(item_id, world_position)
 	if item != null:
@@ -294,7 +294,7 @@ func _refresh_powerups() -> void:
 
 
 func _on_vehicle_entered(vehicle_name: String) -> void:
-	_vehicle_label.text = "EN VEHÍCULO: %s  (E para bajar)" % vehicle_name
+	_vehicle_label.text = "IN VEHICLE: %s  (E to exit)" % vehicle_name
 
 
 func _on_vehicle_exited() -> void:
@@ -303,16 +303,16 @@ func _on_vehicle_exited() -> void:
 
 func _on_vehicle_health_changed(current: int, maximum: int) -> void:
 	if _vehicle_label.text != "":
-		_vehicle_label.text = "VEHÍCULO  vida %d / %d  (E para bajar)" % [current, maximum]
+		_vehicle_label.text = "VEHICLE  health %d / %d  (E to exit)" % [current, maximum]
 
 
 func _on_coin_collected(amount: int) -> void:
 	_coins += amount
-	_coin_label.text = "Monedas: %d" % _coins
+	_coin_label.text = "Coins: %d" % _coins
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
-	_health_label.text = "VIDA: %d / %d" % [current, maximum]
+	_health_label.text = "HEALTH: %d / %d" % [current, maximum]
 
 
 func _on_weapon_changed(weapon: WeaponData, _slot: int) -> void:
@@ -330,7 +330,7 @@ func _on_ammo_changed(in_mag: int, reserve: int, infinite: bool) -> void:
 func _on_reload_started(duration: float) -> void:
 	_reload_token += 1
 	var token: int = _reload_token
-	_reload_text = "  (recargando...)"
+	_reload_text = "  (reloading...)"
 	_refresh_weapon_label()
 	get_tree().create_timer(duration).timeout.connect(func() -> void:
 		if token == _reload_token:

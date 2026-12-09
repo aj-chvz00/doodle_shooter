@@ -1,17 +1,17 @@
 class_name HitboxComponent
 extends Area2D
-## Zona que HACE daño (balas, explosiones, contacto, zonas de fuego).
-## Configura collision_layer/mask desde el dueño según las capas del proyecto.
-## Con tick_interval > 0 aplica daño repetido a lo que siga dentro (fuego).
+## Area that DEALS damage (bullets, explosions, contact, fire zones).
+## The owner configures collision_layer/mask according to the project layers.
+## With tick_interval > 0, repeatedly damages whatever stays inside (fire).
 
 signal hit_landed(hurtbox: HurtboxComponent, applied: int)
 
 @export var damage: int = 10
 @export var damage_type: DamageTypes.Type = DamageTypes.Type.BULLET
-## Si burn_dps > 0, al impactar prende al objetivo (daño en el tiempo).
+## If burn_dps > 0, sets the target on fire on impact (damage over time).
 @export var burn_dps: float = 0.0
 @export var burn_duration: float = 0.0
-## 0 = un golpe al entrar. > 0 = daño cada N segundos mientras solape.
+## 0 = one hit on entry. > 0 = damage every N seconds while overlapping.
 @export var tick_interval: float = 0.0
 
 var _tick_timer: float = 0.0
@@ -34,14 +34,14 @@ func _physics_process(delta: float) -> void:
 		_try_hit(area)
 
 
-## Activa/desactiva el hitbox de forma segura dentro de callbacks de física.
+## Safely enables/disables the hitbox inside physics callbacks.
 func set_active(active: bool) -> void:
 	set_deferred("monitoring", active)
 
 
 func _on_area_entered(area: Area2D) -> void:
 	if tick_interval > 0.0:
-		return  # Lo gestiona _physics_process
+		return  # Handled by _physics_process
 	_try_hit(area)
 
 
@@ -54,4 +54,4 @@ func _try_hit(area: Area2D) -> void:
 				hurtbox.apply_burn(burn_dps, burn_duration)
 			hit_landed.emit(hurtbox, applied)
 		elif applied == HurtboxComponent.ABSORBED:
-			hit_landed.emit(hurtbox, 0)  # El escudo absorbió el golpe: la bala se consume
+			hit_landed.emit(hurtbox, 0)  # The shield absorbed the hit: the bullet is consumed

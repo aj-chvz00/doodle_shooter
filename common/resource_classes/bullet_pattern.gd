@@ -1,36 +1,36 @@
 class_name BulletPattern
 extends Resource
-## Patrón de balas estilo "bullet hell". Es un recurso de datos puro: compute_shots()
-## devuelve la lista de disparos (con retraso, posición, dirección...) y el
-## PatternRunner los va generando en el tiempo.
-## Tipos: ráfaga dirigida, abanico, anillo, espiral, lluvia y ondas.
+## Bullet-hell style bullet pattern. A pure data resource: compute_shots()
+## returns the list of shots (with delay, position, direction...) and the
+## PatternRunner spawns them over time.
+## Types: aimed burst, fan, ring, spiral, rain and waves.
 
 enum Kind { AIMED_BURST, FAN, RING, SPIRAL, RAIN, WAVE }
 
 @export_group("General")
 @export var kind: Kind = Kind.AIMED_BURST
-## Balas del patrón (en anillo = por anillo; en espiral = pasos).
+## Bullets in the pattern (ring = per ring; spiral = steps).
 @export var bullet_count: int = 1
 @export var bullet_speed: float = 320.0
 @export var bullet_damage: int = 1
 @export var bullet_lifetime: float = 4.0
 
 @export_group("Forma")
-## Abanico: ángulo total. Ráfaga: dispersión aleatoria.
+## Fan: total angle. Burst: random spread.
 @export var spread_degrees: float = 0.0
-## Ráfaga/ondas/anillos: segundos entre balas (o entre anillos).
+## Burst/waves/rings: seconds between bullets (or between rings).
 @export var burst_interval: float = 0.1
-## Espiral/lluvia: duración total en segundos.
+## Spiral/rain: total duration in seconds.
 @export var duration: float = 1.5
-## Anillo: número de anillos consecutivos.
+## Ring: number of consecutive rings.
 @export var rings: int = 1
-## Espiral: número de brazos.
+## Spiral: number of arms.
 @export var arms: int = 1
 @export var start_angle_degrees: float = 0.0
-## Espiral: giro entre una bala y la siguiente.
+## Spiral: rotation between one bullet and the next.
 @export var rotation_step_degrees: float = 15.0
 
-@export_group("Lluvia")
+@export_group("Rain")
 @export var rain_width: float = 600.0
 @export var rain_height: float = 400.0
 
@@ -38,12 +38,12 @@ enum Kind { AIMED_BURST, FAN, RING, SPIRAL, RAIN, WAVE }
 @export var wave_amplitude: float = 40.0
 @export var wave_frequency: float = 6.0
 
-@export_group("Aleatoriedad")
-## 0 = distinta cada vez. Distinto de 0 = patrón reproducible.
+@export_group("Randomness")
+## 0 = different each time. Non-zero = reproducible pattern.
 @export var random_seed: int = 0
 
 
-## Calcula todos los disparos. `origin` = boca del arma; `target` = punto apuntado.
+## Computes all shots. `origin` = weapon muzzle; `target` = aimed point.
 func compute_shots(origin: Vector2, target: Vector2) -> Array[Dictionary]:
 	var shots: Array[Dictionary] = []
 	var aim: float = (target - origin).angle()

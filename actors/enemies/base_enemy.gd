@@ -1,11 +1,11 @@
 class_name BaseEnemy
 extends CharacterBody2D
-## Enemigo base. Usa la StateMachine (patrulla, alerta, ataque, huida, muerte),
-## HealthComponent, HurtboxComponent con resistencias (EnemyData), DropComponent
-## y PatternRunner (bullet hell). Las variantes (actors/enemies/variants/) sobrescriben
-## los métodos "virtuales": _draw_accessories, _draw_body, _draw_telegraph,
-## alert_move, patrol_move, _perform_attack y los hooks on_telegraph_*.
-## Origen = pies (voladores: centro). Se dibuja mirando a +X y se refleja con `facing`.
+## Base enemy. Uses the StateMachine (patrol, alert, attack, flee, death),
+## HealthComponent, HurtboxComponent with resistances (EnemyData), DropComponent
+## and PatternRunner (bullet hell). Variants (actors/enemies/variants/) override
+## the "virtual" methods: _draw_accessories, _draw_body, _draw_telegraph,
+## alert_move, patrol_move, _perform_attack and the on_telegraph_* hooks.
+## Origin = feet (flyers: center). Drawn facing +X and mirrored with `facing`.
 
 const GRAVITY: float = 1800.0
 const MAX_FALL_SPEED: float = 1100.0
@@ -53,8 +53,8 @@ var patrol_dir: int = 1
 var pattern_index: int = 0
 var body_size: Vector2 = GROUND_SIZE
 
-# Parámetros que ajustan las variantes
-var attack_channel_time: float = 0.0  # > 0 = ataque sostenido (lanzallamas)
+# Parameters tuned by variants
+var attack_channel_time: float = 0.0  # > 0 = sustained attack (flamethrower)
 var attack_tick_interval: float = 0.1
 var attack_sfx: StringName = &"shoot"
 var telegraph_sfx: StringName = &"click"
@@ -76,14 +76,14 @@ var _marker_time: float = 0.0
 var _turn_cooldown: float = 0.0
 
 
-## Asigna los datos ANTES de añadir el enemigo a la escena.
+## Assigns the data BEFORE adding the enemy to the scene.
 func setup(enemy_data: EnemyData) -> void:
 	data = enemy_data
 
 
 func _ready() -> void:
 	if data == null:
-		push_error("BaseEnemy sin EnemyData")
+		push_error("BaseEnemy has no EnemyData")
 		queue_free()
 		return
 	add_to_group("enemies")
@@ -161,13 +161,13 @@ func _build_components() -> void:
 	machine.initial_state = &"patrol"
 
 
-# ------------------------------------------------------------ Virtuales
-## Ajustes propios de la variante (se llama antes de arrancar la máquina de estados).
+# ------------------------------------------------------------ Virtual methods
+## Variant-specific setup (called before the state machine starts).
 func _build_extra() -> void:
 	pass
 
 
-## Qué hace el ataque. Por defecto dispara el patrón actual de EnemyData.
+## What the attack does. By default fires the current EnemyData pattern.
 func _perform_attack() -> void:
 	var pattern: BulletPattern = current_pattern()
 	if pattern == null:
@@ -195,7 +195,7 @@ func draws_weapon_arm() -> bool:
 	return data.weapon != null
 
 
-## Movimiento mientras está alerta (por defecto: acercarse hasta distancia de ataque).
+## Movement while alert (default: approach until attack distance).
 func alert_move(delta: float, distance: float) -> void:
 	if data.approaches and data.move_speed > 0.0 and distance > data.attack_range * PREFERRED_DISTANCE_FACTOR:
 		var direction: float = float(facing)
@@ -207,7 +207,7 @@ func alert_move(delta: float, distance: float) -> void:
 		stop(delta)
 
 
-## Movimiento mientras patrulla (por defecto: ir y venir sin caerse).
+## Movement while patrolling (default: walk back and forth without falling).
 func patrol_move(delta: float) -> void:
 	_turn_cooldown = maxf(0.0, _turn_cooldown - delta)
 	if not data.patrols or data.move_speed <= 0.0:
@@ -223,7 +223,7 @@ func patrol_move(delta: float) -> void:
 	walk(float(patrol_dir), PATROL_SPEED_FACTOR, delta)
 
 
-# ------------------------------------------------------------ Utilidades
+# ------------------------------------------------------------ Utilities
 func get_target() -> Player:
 	if _target == null or not is_instance_valid(_target):
 		_target = get_tree().get_first_node_in_group("player") as Player
@@ -309,7 +309,7 @@ func set_contact_active(active: bool) -> void:
 		contact_hitbox.set_active(active)
 
 
-# ------------------------------------------------------------ Señales
+# ------------------------------------------------------------ Signals
 func _on_hurt(_applied: int, _hitbox: HitboxComponent) -> void:
 	flash.flash()
 	AudioManager.play_sfx(&"hit", -8.0, 1.0, 0.1)
@@ -325,7 +325,7 @@ func _on_died() -> void:
 	machine.transition_to(&"dead")
 
 
-# ------------------------------------------------------------ Dibujo
+# ------------------------------------------------------------ Drawing
 func _process(delta: float) -> void:
 	_anim_time += delta
 	_marker_time = maxf(0.0, _marker_time - delta)
@@ -348,7 +348,7 @@ func _draw() -> void:
 	_draw_health_bar()
 
 
-## Cuerpo por defecto: humanoide con accesorios de variante.
+## Default body: humanoid with variant accessories.
 func _draw_body() -> void:
 	_draw_humanoid()
 
@@ -384,7 +384,7 @@ func _draw_humanoid() -> void:
 	_draw_accessories(head, neck_y, hip_y, s)
 
 
-## Accesorios de la variante (sombreros, armaduras...). Se dibuja ya con el flip aplicado.
+## Variant accessories (hats, armor...). Drawn with the flip already applied.
 func _draw_accessories(_head: Vector2, _neck_y: float, _hip_y: float, _scale: float) -> void:
 	pass
 
@@ -400,7 +400,7 @@ func _draw_weapon_arm() -> void:
 	DoodleShapes.draw_weapon(self, weapon.sprite_kind, weapon.sprite_size * s, hand, 7, angle, cos(angle) < 0.0)
 
 
-## Aviso visual antes de atacar (marca "!"). Las variantes añaden su propio aviso.
+## Visual warning before attacking ("!" mark). Variants add their own warning.
 func _draw_telegraph() -> void:
 	var blink: bool = floori(telegraph_ratio * 8.0) % 2 == 0
 	var color: Color = WARNING_COLOR if blink else Color(1.0, 0.6, 0.1)

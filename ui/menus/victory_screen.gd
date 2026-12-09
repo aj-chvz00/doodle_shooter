@@ -1,6 +1,6 @@
 class_name VictoryScreen
 extends CanvasLayer
-## Pantalla de victoria: estrellas (tiempo, daño, monedas), estadísticas y botones.
+## Victory screen: stars (time, damage, coins), stats and buttons.
 
 const STAR_POP_TIME: float = 0.3
 const STAR_DELAY: float = 0.35
@@ -33,7 +33,7 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
 
-	var title: Label = UiKit.make_label("¡NIVEL COMPLETADO!", 40)
+	var title: Label = UiKit.make_label("LEVEL COMPLETE!", 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var subtitle: Label = UiKit.make_label("%s  %s" % [level.id, level.title], 24)
@@ -54,20 +54,20 @@ func _ready() -> void:
 		if i < stars:
 			tween.tween_callback(func() -> void: AudioManager.play_sfx(&"coin", -2.0, 1.0 + 0.15 * float(i)))
 
-	box.add_child(_condition_line(true, "Completar el nivel"))
-	box.add_child(_condition_line(bool(_result["time_ok"]), "Tiempo: %.1f s (objetivo %d s)" % [float(_result["time"]), int(level.par_time)]))
-	box.add_child(_condition_line(bool(_result["damage_ok"]), "Daño recibido: %d (máx. %d)" % [int(_result["damage"]), level.max_damage_for_star]))
-	box.add_child(_condition_line(bool(_result["coins_ok"]), "Monedas: %d (mín. %d)" % [int(_result["coins"]), level.coins_for_star]))
-	var kills: Label = UiKit.make_label("Enemigos derrotados: %d" % int(_result["kills"]), 20)
+	box.add_child(_condition_line(true, "Complete the level"))
+	box.add_child(_condition_line(bool(_result["time_ok"]), "Time: %.1f s (goal %d s)" % [float(_result["time"]), int(level.par_time)]))
+	box.add_child(_condition_line(bool(_result["damage_ok"]), "Damage taken: %d (max %d)" % [int(_result["damage"]), level.max_damage_for_star]))
+	box.add_child(_condition_line(bool(_result["coins_ok"]), "Coins: %d (min %d)" % [int(_result["coins"]), level.coins_for_star]))
+	var kills: Label = UiKit.make_label("Enemies defeated: %d" % int(_result["kills"]), 20)
 	kills.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(kills)
 
 	if _next_level != null:
-		box.add_child(UiKit.make_button("Siguiente: %s" % _next_level.title, func() -> void:
+		box.add_child(UiKit.make_button("Next: %s" % _next_level.title, func() -> void:
 			Events.screen_requested.emit(&"next_level", {"level": _next_level})))
-	box.add_child(UiKit.make_button("Repetir nivel", func() -> void:
+	box.add_child(UiKit.make_button("Replay level", func() -> void:
 		Events.screen_requested.emit(&"restart_level", {})))
-	box.add_child(UiKit.make_button("Menú principal", func() -> void: GameManager.return_to_menu()))
+	box.add_child(UiKit.make_button("Main menu", func() -> void: GameManager.return_to_menu()))
 
 
 func _condition_line(ok: bool, text: String) -> Label:
