@@ -22,10 +22,11 @@ func _draw_accessories(head: Vector2, _neck_y: float, _hip_y: float, s: float) -
 
 func _draw_telegraph() -> void:
 	super()
-	var pattern: BulletPattern = current_pattern()
-	if pattern == null:
+	# The cone comes from the weapon's spread (weapon-only enemies have no patterns)
+	var weapon: WeaponData = data.weapon
+	if weapon == null:
 		return
-	var half: float = deg_to_rad(pattern.spread_degrees) * 0.5
+	var half: float = deg_to_rad(weapon.spread_degrees) * 0.5
 	var origin: Vector2 = to_local(muzzle_position())
 	var alpha: float = 0.25 + 0.5 * telegraph_ratio
 	for side: float in [-1.0, 1.0]:

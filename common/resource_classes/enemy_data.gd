@@ -27,12 +27,13 @@ extends Resource
 @export var patrols: bool = true
 ## If the player gets closer than this, it flees (0 = never flees).
 @export var min_distance: float = 0.0
-## If true, advances toward the player until within attack range.
+## If true, advances toward the player until in attack range.
 @export var approaches: bool = true
 
 @export_group("Armament")
+## Weapon carried and fired through ProjectileSpawner (same model as the player's).
 @export var weapon: WeaponData
-## BulletPattern (Part 5). Typed as Resource to avoid dependencies.
+## Bullet-hell patterns (drones, mini-bosses, bosses). When empty the enemy fires its weapon.
 @export var patterns: Array[Resource] = []
 
 @export_group("Resistances (1 = normal, <1 resists, >1 weak)")
@@ -43,7 +44,9 @@ extends Resource
 @export_group("Reward")
 @export var coin_reward: int = 3
 @export var score: int = 100
-## Cada entrada: {"id": StringName, "chance": 0.0-1.0}
+## Chance (0-1) that the carried weapon drops on death. Picked up automatically.
+@export_range(0.0, 1.0) var weapon_drop_chance: float = 1.0
+## Each entry: {"id": StringName, "chance": 0.0-1.0}
 @export var drop_table: Array[Dictionary] = []
 
 
