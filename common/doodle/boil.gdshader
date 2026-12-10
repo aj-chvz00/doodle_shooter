@@ -1,5 +1,5 @@
-// "Boil": los trazos tiemblan como animación a mano a ~8 fps.
-// Desplaza los vértices con un ruido que cambia solo 8 veces por segundo.
+// "Boil": strokes wobble like hand animation at ~8 fps.
+// Offsets vertices with noise that changes only 8 times per second.
 shader_type canvas_item;
 
 uniform float amplitude = 1.1;

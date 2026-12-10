@@ -1,5 +1,5 @@
 class_name DamageTypes
 extends RefCounted
-## Tipos de daño para resistencias/debilidades de enemigos.
+## Damage types for enemy resistances/weaknesses.
 
 enum Type { BULLET, EXPLOSION, FIRE }

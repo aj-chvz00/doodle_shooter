@@ -1,8 +1,8 @@
 class_name Explosion
 extends Node2D
-## Explosión de área: un HitboxComponent circular activo unos instantes + efecto
-## visual doodle (humo, fuego, núcleo y rayas). Usar Explosion.spawn().
-## Las del jugador dañan enemigos; las de enemigos dañan al jugador.
+## Area explosion: a circular HitboxComponent active for a moment + doodle
+## visual effect (smoke, fire, core and strokes). Use Explosion.spawn().
+## Player explosions damage enemies; enemy ones damage the player.
 
 const DURATION: float = 0.45
 const ACTIVE_TIME: float = 0.1
@@ -16,14 +16,14 @@ var radius: float = 120.0
 var damage: int = 50
 var from_player: bool = true
 var damage_type: DamageTypes.Type = DamageTypes.Type.EXPLOSION
-## true = efecto discreto (sin sacudida y con sonido bajo), ej. explosiones de adorno.
+## true = subtle effect (no shake, quiet sound), e.g. decorative explosions.
 var quiet: bool = false
 
 var _age: float = 0.0
 var _hitbox: HitboxComponent
 
 
-## Crea la explosión de forma diferida (seguro dentro de callbacks de física).
+## Spawns the explosion deferred (safe inside physics callbacks).
 static func spawn(parent: Node, world_position: Vector2, blast_radius: float, blast_damage: int,
 		player_owned: bool = true, type: DamageTypes.Type = DamageTypes.Type.EXPLOSION, is_quiet: bool = false) -> void:
 	if parent == null:

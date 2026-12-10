@@ -1,7 +1,7 @@
 class_name Rocket
 extends Node2D
-## Cohete: acelera, deja estela de humo y explota al tocar un enemigo o el mundo
-## (o al agotar su vida). El daño lo hace la Explosion (área, tipo EXPLOSION).
+## Rocket: accelerates, leaves a smoke trail and explodes on touching an enemy or the world
+## (or when its lifetime runs out). Damage is dealt by the Explosion (area, EXPLOSION type).
 
 const START_SPEED_FACTOR: float = 0.5
 const ACCEL_TIME: float = 0.35
@@ -38,7 +38,7 @@ func setup(weapon: WeaponData, aim: Vector2, final_damage: int, player_owned: bo
 
 func _ready() -> void:
 	var hitbox: HitboxComponent = HitboxComponent.new()
-	hitbox.damage = 0  # El daño lo hace la explosión
+	hitbox.damage = 0  # Damage is dealt by the explosion
 	hitbox.collision_layer = Layers.PLAYER_PROJECTILE if from_player else Layers.ENEMY_PROJECTILE
 	hitbox.collision_mask = (Layers.ENEMY if from_player else Layers.PLAYER) | Layers.WORLD
 	var circle: CircleShape2D = CircleShape2D.new()
@@ -93,21 +93,21 @@ func _explode() -> void:
 
 
 func _draw() -> void:
-	# Humo en coordenadas de mundo
+	# Smoke in world coordinates
 	draw_set_transform_matrix(global_transform.affine_inverse())
 	for i: int in _smoke_ages.size():
 		var t: float = _smoke_ages[i] / SMOKE_LIFETIME
 		var radius: float = SMOKE_START_RADIUS + SMOKE_GROWTH * t
 		draw_circle(_smoke_positions[i], radius, Color(0.6, 0.6, 0.6, 0.5 * (1.0 - t)))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	# Cohete
+	# Rocket
 	var body: PackedVector2Array = DoodleDraw.rect_points(Rect2(-14.0, -4.0, 22.0, 8.0))
 	DoodleDraw.shape(self, body, DoodleShapes.METAL_COLOR, DoodleDraw.OUTLINE_COLOR, 2.0, 0.4, 61)
 	DoodleDraw.shape(self, PackedVector2Array([Vector2(8, -4), Vector2(18, 0), Vector2(8, 4)]), DoodleShapes.RED_COLOR, DoodleDraw.OUTLINE_COLOR, 2.0, 0.3, 62)
 	DoodleDraw.shape(self, PackedVector2Array([Vector2(-14, -4), Vector2(-20, -9), Vector2(-8, -4)]), DoodleShapes.DARK_COLOR, DoodleDraw.OUTLINE_COLOR, 1.6, 0.3, 63)
 	DoodleDraw.shape(self, PackedVector2Array([Vector2(-14, 4), Vector2(-20, 9), Vector2(-8, 4)]), DoodleShapes.DARK_COLOR, DoodleDraw.OUTLINE_COLOR, 1.6, 0.3, 64)
 	var flame_seed: int = floori(_age * 16.0)
-	# La llama sale hacia atrás (la llama base apunta arriba, se gira -90 grados)
+	# The flame trails backwards (base flame points up, rotated -90 degrees)
 	draw_set_transform(Vector2(-14.0, 0.0), -PI / 2.0, Vector2.ONE)
 	DoodleShapes.draw_flame(self, Vector2.ZERO, 14.0, 8.0, flame_seed)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

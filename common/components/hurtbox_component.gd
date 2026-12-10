@@ -1,24 +1,24 @@
 class_name HurtboxComponent
 extends Area2D
-## Zona que RECIBE daño. Aplica resistencias (EnemyData) y delega en HealthComponent.
+## Area that RECEIVES damage. Applies resistances (EnemyData) and delegates to HealthComponent.
 
-## Valor devuelto por receive_hit() cuando un escudo absorbe el golpe.
+## Value returned by receive_hit() when a shield absorbs the hit.
 const ABSORBED: int = -1
 
 signal hurt(applied: int, hitbox: HitboxComponent)
-## Un escudo absorbió un golpe (quedan `remaining_hits`).
+## A shield absorbed a hit (`remaining_hits` left).
 signal absorbed(remaining_hits: int)
-## Daño continuo por quemadura (sin hitbox asociado).
+## Continuous burn damage (no associated hitbox).
 signal burned(applied: int)
 
 @export var health: HealthComponent
 @export var enabled: bool = true
 
-## Opcional: resistencias por tipo de daño (enemigos).
+## Optional: resistances per damage type (enemies).
 var enemy_data: EnemyData
-## Multiplicador global (ej. powerups o escudos externos).
+## Global multiplier (e.g. powerups or external shields).
 var damage_multiplier: float = 1.0
-## Golpes que absorbe el escudo de papel (powerup).
+## Hits absorbed by the paper shield (powerup).
 var shield_hits: int = 0
 
 var _burn: BurnComponent
@@ -29,7 +29,7 @@ func _ready() -> void:
 	monitorable = true
 
 
-## Llamado por un HitboxComponent. Devuelve el daño aplicado.
+## Called by a HitboxComponent. Returns the damage applied.
 func receive_hit(hitbox: HitboxComponent) -> int:
 	if not enabled or health == null or hitbox.damage <= 0:
 		return 0
@@ -46,7 +46,7 @@ func receive_hit(hitbox: HitboxComponent) -> int:
 	return applied
 
 
-## Multiplicador total para un tipo de daño (resistencias x multiplicador global).
+## Total multiplier for a damage type (resistances x global multiplier).
 func get_multiplier(type: DamageTypes.Type) -> float:
 	var multiplier: float = damage_multiplier
 	if enemy_data != null:
@@ -54,7 +54,7 @@ func get_multiplier(type: DamageTypes.Type) -> float:
 	return multiplier
 
 
-## Prende al objetivo: daño en el tiempo hasta `duration` segundos.
+## Sets the target on fire: damage over time for up to `duration` seconds.
 func apply_burn(dps: float, duration: float) -> void:
 	if not enabled or health == null or health.is_dead or dps <= 0.0:
 		return
@@ -65,7 +65,7 @@ func apply_burn(dps: float, duration: float) -> void:
 	_burn.ignite(dps, duration)
 
 
-## Aplica un tick de quemadura ya multiplicado (lo llama BurnComponent).
+## Applies an already-multiplied burn tick (called by BurnComponent).
 func receive_burn(amount: int) -> int:
 	if not enabled or health == null:
 		return 0

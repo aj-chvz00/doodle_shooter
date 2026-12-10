@@ -1,7 +1,7 @@
 class_name Jeep
 extends BaseVehicle
-## Jeep garabateado con torreta apuntable (ratón / joystick) que dispara con "shoot".
-## Conduce con A/D, salta con el botón de salto y embiste enemigos a gran velocidad.
+## Doodled jeep with an aimable turret (mouse / joystick) that fires with "shoot".
+## Drive with A/D, jump with the jump button and ram enemies at high speed.
 
 const GRAVITY: float = 1800.0
 const MAX_FALL_SPEED: float = 1100.0

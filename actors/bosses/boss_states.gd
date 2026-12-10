@@ -1,7 +1,7 @@
 class_name BossStates
 extends RefCounted
-## Estados del jefe: waiting (espera al jugador), intro (diálogo cómico), fight
-## (se mueve), attack (aviso -> disparo -> recuperación), phase_change y dead.
+## Boss states: waiting (waits for the player), intro (comic dialogue), fight
+## (moves), attack (warning -> shot -> recovery), phase_change and dead.
 
 const INTRO_LINE_TIME: float = 2.6
 const PHASE_CHANGE_TIME: float = 1.4
@@ -75,7 +75,7 @@ class FightState extends State:
 
 
 class AttackState extends State:
-	var _phase: int = 0  # 0 = aviso, 1 = recuperación
+	var _phase: int = 0  # 0 = warning, 1 = recovery
 	var _time: float = 0.0
 
 	func enter(_previous: StringName, _data: Dictionary = {}) -> void:
@@ -170,7 +170,7 @@ class DeadState extends State:
 	func physics_update(delta: float) -> void:
 		var boss: BaseBoss = actor as BaseBoss
 		if _launched:
-			return  # El tween mueve al jefe por los aires
+			return  # The tween flings the boss through the air
 		var real_delta: float = delta / maxf(Engine.time_scale, BossStates.MIN_TIME_SCALE)
 		_real_time += real_delta
 		boss.velocity.x = 0.0

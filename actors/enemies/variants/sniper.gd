@@ -1,8 +1,8 @@
 class_name Sniper
 extends BaseEnemy
-## Francotirador: largo alcance. Telegrafía con un LÁSER de aviso que sigue al
-## jugador y se fija (más grueso) justo antes de disparar, dejando tiempo para
-## esquivar con el dash. Huye si el jugador se acerca.
+## Sniper: long range. Telegraphs with a warning LASER that tracks the
+## player and locks on (thicker) right before firing, leaving time to
+## dodge with the dash. Flees if the player gets close.
 
 const LOCK_RATIO: float = 0.7
 const LASER_LENGTH: float = 1400.0
@@ -20,7 +20,7 @@ func _build_extra() -> void:
 
 func on_telegraph_tick(ratio: float) -> void:
 	if ratio >= LOCK_RATIO:
-		aim_locked = true  # El láser deja de seguir: hora de esquivar
+		aim_locked = true  # The laser stops tracking: time to dodge
 	var from: Vector2 = muzzle_position()
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from, from + aim_direction * LASER_LENGTH, Layers.WORLD)
 	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)

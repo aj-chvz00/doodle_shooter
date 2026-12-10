@@ -1,14 +1,14 @@
 @tool
 extends EditorScript
-## Genera los archivos .tres de res://data/ a partir de los datos por defecto
-## (data/default_data.gd). Así puedes editar armas, enemigos, skins, powerups,
-## vehículos y capítulos desde el Inspector de Godot.
+## Generates the .tres files in res://data/ from the default data
+## (data/default_data.gd). This lets you edit weapons, enemies, skins, powerups,
+## vehicles and chapters from the Godot Inspector.
 ##
-## CÓMO USARLO: abre este archivo en el editor de scripts y pulsa
-## Archivo -> Ejecutar (Ctrl+Mayús+X). Los .tres tienen prioridad sobre los datos
-## por defecto: si borras uno, el juego vuelve a usar el valor de default_data.gd.
-## Al exportar, excluye la carpeta tools/ (Exportar -> Recursos -> Excluir).
-## NOTA: herramienta sin probar en el editor (no se pudo ejecutar al crearla).
+## HOW TO USE: open this file in the script editor and press
+## File -> Run (Ctrl+Shift+X). The .tres files take priority over the default
+## data: if you delete one, the game falls back to the value in default_data.gd.
+## When exporting, exclude the tools/ folder (Export -> Resources -> Exclude).
+## NOTE: untested in the editor (it could not be run when it was created).
 
 const OUTPUT_DIRS: Dictionary = {
 	&"weapon": "res://data/weapons/",
@@ -20,7 +20,7 @@ const OUTPUT_DIRS: Dictionary = {
 }
 
 
-# Recoge lo que default_data.gd registra (imita a GameManager.register_resource)
+# Collects what default_data.gd registers (mimics GameManager.register_resource)
 class _Collector extends RefCounted:
 	var items: Array = []
 
@@ -51,6 +51,6 @@ func _run() -> void:
 		if error == OK:
 			saved += 1
 		else:
-			push_warning("No se pudo guardar %s (error %d)" % [path, error])
+			push_warning("Could not save %s (error %d)" % [path, error])
 	EditorInterface.get_resource_filesystem().scan()
-	print("data_builder: %d recursos guardados en res://data/" % saved)
+	print("data_builder: %d resources saved in res://data/" % saved)

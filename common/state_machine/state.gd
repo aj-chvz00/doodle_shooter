@@ -1,11 +1,11 @@
 class_name State
 extends Node
-## Estado base. Sobrescribe enter/exit/update/physics_update.
-## Para cambiar de estado emite: finished.emit(&"nombre", {datos}).
+## Base state. Override enter/exit/update/physics_update.
+## To change state, emit: finished.emit(&"name", {data}).
 
 signal finished(next_state: StringName, data: Dictionary)
 
-var actor: Node  # El dueño (jugador, enemigo, jefe...). Lo asigna StateMachine.
+var actor: Node  # The owner (player, enemy, boss...). Assigned by StateMachine.
 var state_machine: StateMachine
 
 

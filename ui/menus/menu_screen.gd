@@ -1,7 +1,7 @@
 class_name MenuScreen
 extends Control
-## Base de las pantallas de menú: panel de papel centrado con título y una columna
-## `content`. Las subclases sobrescriben _title() y _populate().
+## Base for menu screens: a centered paper panel with a title and a `content`
+## column. Subclasses override _title() and _populate().
 
 const SEPARATION: int = 12
 const TITLE_SIZE: int = 40
@@ -33,7 +33,7 @@ func _populate() -> void:
 	pass
 
 
-func add_back_button(text: String = "Volver") -> void:
+func add_back_button(text: String = "Back") -> void:
 	content.add_child(UiKit.make_button(text, go_back))
 
 

@@ -1,7 +1,7 @@
 class_name CustomizationPreview
 extends Control
-## Muñeco de vista previa (el mismo dibujo del jugador, ampliado) para ver la skin
-## y el arma antes de comprarlas o equiparlas.
+## Preview dummy (the player drawing, enlarged) to see the skin and weapon
+## before buying or equipping them.
 
 const PREVIEW_SIZE: Vector2 = Vector2(360.0, 300.0)
 const RIG_SCALE: float = 2.4

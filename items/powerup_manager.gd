@@ -1,8 +1,8 @@
 class_name PowerupManager
 extends Node
-## Powerups temporales del jugador. Los de distinto tipo se apilan; recoger uno ya
-## activo reinicia su duración. Los tiempos se miden en tiempo REAL (el powerup de
-## tiempo lento no alarga su propia duración). Emite powerup_started/tick/ended.
+## Player's temporary powerups. Different types stack; picking up one that is already
+## active resets its duration. Times are measured in REAL time (the slow time
+## powerup does not stretch its own duration). Emits powerup_started/tick/ended.
 
 const TICK_INTERVAL: float = 0.1
 const MIN_TIME_SCALE: float = 0.05
@@ -23,14 +23,14 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	# Seguridad: no dejar el juego en cámara lenta ni con imán si el jugador desaparece
+	# Safety: do not leave the game in slow motion or with the magnet on if the player disappears
 	for key: Variant in _active:
 		_disable((_active[key] as Dictionary)["data"] as PowerupData)
 
 
 func apply(data: PowerupData) -> void:
 	_active[data.id] = {"data": data, "remaining": data.duration}
-	_enable(data)  # Idempotente: volver a recogerlo refresca valores y duración
+	_enable(data)  # Idempotent: picking it up again refreshes values and duration
 	Events.powerup_started.emit(data, data.duration)
 	AudioManager.play_sfx(&"powerup")
 

@@ -1,6 +1,6 @@
 class_name HealthPickup
 extends FallingPickup
-## Corazón: cura 1 de vida. No se recoge con la vida llena (espera a que la necesites).
+## Heart: heals 1 health. Not collected at full health (waits until you need it).
 
 const HEAL_AMOUNT: int = 1
 

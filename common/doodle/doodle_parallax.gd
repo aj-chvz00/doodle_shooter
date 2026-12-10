@@ -1,9 +1,9 @@
 class_name DoodleParallax
 extends Node2D
-## Capa de fondo con parallax hecha a mano. `scroll_scale` 0 = fija a la pantalla,
-## 1 = se mueve con el mundo. Estilos: "alley" (edificios de ladrillo) y
-## "highway" (ciudad lejana, farolas y vallas publicitarias).
-## El contenido se dibuja desde x = START_X hasta `span`.
+## Hand-made parallax background layer. `scroll_scale` 0 = fixed to the screen,
+## 1 = moves with the world. Styles: "alley" (brick buildings) and
+## "highway" (distant city, street lamps and billboards).
+## Content is drawn from x = START_X to `span`.
 
 const START_X: float = -900.0
 const WINDOW_SIZE: Vector2 = Vector2(10.0, 14.0)
@@ -11,7 +11,7 @@ const WINDOW_SPACING: Vector2 = Vector2(22.0, 30.0)
 const WINDOW_COLOR: Color = Color(1.0, 0.95, 0.7, 0.8)
 const OUTLINE_ALPHA: float = 0.35
 const POLE_SPACING: float = 520.0
-const BILLBOARD_TEXTS: PackedStringArray = ["ROYAL CON PEPINO", "BURGER BOLIGRAFO", "TWIST & SHOUT (NO)", "MALETINES S.A."]
+const BILLBOARD_TEXTS: PackedStringArray = ["ROYAL WITH CUCUMBER", "BALLPOINT BURGER", "TWIST & SHOUT (NOT)", "BRIEFCASES INC."]
 
 @export var scroll_scale: float = 0.3
 @export var style: StringName = &"alley"

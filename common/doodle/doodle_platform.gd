@@ -1,7 +1,7 @@
 class_name DoodlePlatform
 extends StaticBody2D
-## Bloque sólido dibujado a mano (suelo, plataformas, paredes). Origen = esquina
-## superior izquierda. Colisiona en la capa "world".
+## Solid hand-drawn block (ground, platforms, walls). Origin = top-left
+## corner. Collides on the "world" layer.
 
 const OUTLINE_WIDTH: float = 3.0
 const OUTLINE_JITTER: float = 1.6
@@ -17,7 +17,7 @@ const BOIL_AMPLITUDE: float = 0.8
 var _seed: int = 0
 
 
-## Crea una plataforma con la posición/tamaño de `rect`.
+## Creates a platform with the position/size of `rect`.
 static func create(rect: Rect2, color: Color = Color(0.78, 0.86, 0.72)) -> DoodlePlatform:
 	var platform: DoodlePlatform = DoodlePlatform.new()
 	platform.position = rect.position

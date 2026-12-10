@@ -1,7 +1,7 @@
 class_name CameraRig
 extends Camera2D
-## Cámara de nivel: suavizado, límites, desplazamiento hacia arriba y sacudida
-## (Events.camera_shake_requested, respetando la opción "screen_shake").
+## Level camera: smoothing, limits, upward offset and shake
+## (Events.camera_shake_requested, respecting the "screen_shake" option).
 
 const SMOOTH_SPEED: float = 7.0
 const DEFAULT_OFFSET: Vector2 = Vector2(0.0, -80.0)

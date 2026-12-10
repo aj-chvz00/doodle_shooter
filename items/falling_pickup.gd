@@ -1,8 +1,8 @@
 class_name FallingPickup
 extends Area2D
-## Objeto que salta al aparecer, cae al suelo y se recoge al tocarlo (monedas,
-## munición, vida). Las subclases sobrescriben _collect(), _draw_item() y,
-## opcionalmente, _can_collect() y _magnet_radius().
+## Item that hops on spawn, falls to the ground and is collected on touch (coins,
+## ammo, health). Subclasses override _collect(), _draw_item() and,
+## optionally, _can_collect() and _magnet_radius().
 
 const GRAVITY: float = 1500.0
 const POP_SPEED: float = 320.0
@@ -37,7 +37,7 @@ func _ready() -> void:
 	_velocity = Vector2(randf_range(-POP_SIDE_SPEED, POP_SIDE_SPEED), -POP_SPEED * randf_range(0.6, 1.0))
 
 
-# ------------------------------------------------------------ Virtuales
+# ------------------------------------------------------------ Virtuals
 func _can_collect(_player_node: Player) -> bool:
 	return true
 
@@ -50,12 +50,12 @@ func _draw_item() -> void:
 	pass
 
 
-## Radio del imán (0 = sin imán).
+## Magnet radius (0 = no magnet).
 func _magnet_radius() -> float:
 	return 0.0
 
 
-# ------------------------------------------------------------ Lógica
+# ------------------------------------------------------------ Logic
 func _physics_process(delta: float) -> void:
 	_age += delta
 	if _age >= LIFETIME:
@@ -102,7 +102,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if _can_collect(player):
 		_finish(player)
 	else:
-		_waiting = player  # Se recogerá en cuanto pueda (ej. vida llena)
+		_waiting = player  # Will be collected as soon as possible (e.g. when health is full)
 
 
 func _on_body_exited(body: Node2D) -> void:

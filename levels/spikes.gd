@@ -1,7 +1,7 @@
 class_name Spikes
 extends Node2D
-## Pinchos: daño periódico al jugador (y a su vehículo). Origen = esquina izquierda
-## de la base. Reutilizable en cualquier nivel.
+## Spikes: periodic damage to the player (and their vehicle). Origin = left corner
+## of the base. Reusable in any level.
 
 const HEIGHT: float = 22.0
 const TICK: float = 0.5

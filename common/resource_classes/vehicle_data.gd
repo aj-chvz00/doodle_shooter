@@ -1,6 +1,6 @@
 class_name VehicleData
 extends Resource
-## Datos de un vehículo montable.
+## Data for a rideable vehicle.
 
 enum Kind { GROUND, AIR }
 
@@ -13,9 +13,9 @@ enum Kind { GROUND, AIR }
 @export var friction: float = 700.0
 @export var jump_velocity: float = 0.0
 @export var size: Vector2 = Vector2(150.0, 60.0)
-## Arma montada (torreta o ametralladora frontal).
+## Mounted weapon (turret or front machine gun).
 @export var weapon: WeaponData
-## Si true, el arma apunta libremente al ratón/joystick (torreta).
+## If true, the weapon aims freely at the mouse/joystick (turret).
 @export var aimable_turret: bool = true
 @export var explosion_radius: float = 140.0
 @export var explosion_damage: int = 40

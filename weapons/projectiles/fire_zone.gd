@@ -1,7 +1,7 @@
 class_name FireZone
 extends Node2D
-## Zona de fuego en el suelo (molotov): daño repetido + quemadura mientras dure.
-## Origen = centro de la base. Usar FireZone.spawn().
+## Fire zone on the ground (molotov): repeated damage + burn while it lasts.
+## Origin = center of the base. Use FireZone.spawn().
 
 const HEIGHT: float = 44.0
 const FLAME_SPACING: float = 22.0

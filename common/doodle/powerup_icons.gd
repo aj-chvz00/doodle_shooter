@@ -1,7 +1,7 @@
 class_name PowerupIcons
 extends RefCounted
-## Iconos doodle de los powerups (insignia redonda + símbolo). Los usan los pickups
-## y el HUD. `kind` = PowerupData.icon_kind.
+## Doodle icons for the powerups (round badge + symbol). Used by the pickups
+## and the HUD. `kind` = PowerupData.icon_kind.
 
 const INK: Color = Color(0.1, 0.1, 0.15)
 const STAR_POINTS: int = 5

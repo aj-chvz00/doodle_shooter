@@ -1,6 +1,6 @@
 class_name SkinData
 extends Resource
-## Aspecto del jugador (paleta + accesorio dibujado proceduralmente).
+## Player appearance (palette + procedurally drawn accessory).
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -10,5 +10,5 @@ extends Resource
 @export var body_color: Color = Color(0.35, 0.55, 0.9)
 @export var outline_color: Color = Color(0.1, 0.1, 0.15)
 @export var accent_color: Color = Color(0.9, 0.3, 0.3)
-## Accesorio: helmet, hat_tie, cowboy_hat, ninja_band
+## Accessory: helmet, hat_tie, cowboy_hat, ninja_band
 @export var hat_kind: StringName = &"helmet"

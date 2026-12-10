@@ -1,10 +1,10 @@
 class_name BaseBoss
 extends CharacterBody2D
-## Jefe base. Máquina de estados: waiting -> intro -> fight <-> attack, con
-## phase_change al bajar de ciertos umbrales de vida y dead (derrota exagerada).
-## Emite los eventos del HUD (boss_spawned, boss_health_changed, boss_phase_changed,
-## boss_dialogue, boss_defeated). Las variantes sobrescriben los métodos "virtuales"
-## (diálogos, ataques, movimiento y dibujo). Usa EnemyData para vida y resistencias.
+## Base boss. State machine: waiting -> intro -> fight <-> attack, with
+## phase_change when health drops below certain thresholds, and dead (exaggerated defeat).
+## Emits the HUD events (boss_spawned, boss_health_changed, boss_phase_changed,
+## boss_dialogue, boss_defeated). Variants override the "virtual" methods
+## (dialogue, attacks, movement and drawing). Uses EnemyData for health and resistances.
 
 const GRAVITY: float = 1800.0
 const MAX_FALL_SPEED: float = 1100.0
@@ -50,7 +50,7 @@ func setup(boss_data: EnemyData) -> void:
 
 func _ready() -> void:
 	if data == null:
-		push_error("BaseBoss sin EnemyData")
+		push_error("BaseBoss has no EnemyData")
 		queue_free()
 		return
 	add_to_group("bosses")
@@ -126,7 +126,7 @@ func _build_components() -> void:
 	machine.initial_state = &"waiting"
 
 
-# ------------------------------------------------------------ Virtuales
+# ------------------------------------------------------------ Virtual methods
 func _build_extra() -> void:
 	pass
 
@@ -147,7 +147,7 @@ func defeat_lines() -> PackedStringArray:
 	return PackedStringArray()
 
 
-## Umbrales de vida (0-1) que inician la fase 2, 3...
+## Health thresholds (0-1) that start phase 2, 3...
 func phase_thresholds() -> PackedFloat32Array:
 	return PackedFloat32Array([0.66, 0.33])
 
@@ -184,17 +184,17 @@ func on_attack_end() -> void:
 	aim_locked = false
 
 
-## Movimiento mientras no ataca.
+## Movement while not attacking.
 func fight_move(delta: float) -> void:
 	stop(delta)
 
 
-## Cuerpo (se dibuja mirando a +X; `facing` lo refleja).
+## Body (drawn facing +X; `facing` mirrors it).
 func _draw_boss_body() -> void:
 	pass
 
 
-## Armas, moneda, avisos (sin reflejar; coordenadas locales normales).
+## Weapons, coin, warnings (not mirrored; normal local coordinates).
 func _draw_boss_front() -> void:
 	pass
 
@@ -203,7 +203,7 @@ func muzzle_position() -> Vector2:
 	return shoulder_global() + aim_direction * 40.0
 
 
-# ------------------------------------------------------------ Utilidades
+# ------------------------------------------------------------ Utilities
 func get_target() -> Player:
 	if _target == null or not is_instance_valid(_target):
 		_target = get_tree().get_first_node_in_group("player") as Player
@@ -263,13 +263,13 @@ func clear_enemy_bullets() -> void:
 		node.queue_free()
 
 
-## Empieza oficialmente el combate: aparece la barra de vida del HUD.
+## Officially starts the fight: the HUD health bar appears.
 func begin_fight() -> void:
 	Events.boss_spawned.emit(boss_name(), health.max_health)
 	Events.boss_health_changed.emit(health.current_health, health.max_health)
 
 
-# ------------------------------------------------------------ Señales
+# ------------------------------------------------------------ Signals
 func _on_hurt(_applied: int, _hitbox: HitboxComponent) -> void:
 	flash.flash()
 	AudioManager.play_sfx(&"hit", -8.0, 0.8, 0.1)
@@ -304,7 +304,7 @@ func _finish_defeat() -> void:
 	queue_free()
 
 
-# ------------------------------------------------------------ Dibujo
+# ------------------------------------------------------------ Drawing
 func _process(delta: float) -> void:
 	_anim_time += delta
 	queue_redraw()

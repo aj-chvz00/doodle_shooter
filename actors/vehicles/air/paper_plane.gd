@@ -1,7 +1,7 @@
 class_name PaperPlane
 extends BaseVehicle
-## Avioneta de papel: vuelo libre en 2D (A/D, salto = subir, S = bajar) con una
-## ametralladora frontal fija que dispara con "shoot". Aparcada, flota en el aire.
+## Paper plane: free 2D flight (A/D, jump = climb, S = descend) with a
+## fixed front machine gun that fires with "shoot". When parked, it floats in the air.
 
 const STEER_DEADZONE: float = 0.1
 const MAX_PITCH: float = 0.5
@@ -11,7 +11,7 @@ const HOVER_SPEED: float = 2.0
 const GUN_LENGTH: float = 12.0
 const OUTLINE: Color = Color(0.1, 0.12, 0.3)
 
-var _pitch: float = 0.0  # Positivo = morro arriba
+var _pitch: float = 0.0  # Positive = nose up
 
 
 func turret_global() -> Vector2:
@@ -64,9 +64,9 @@ func _draw() -> void:
 	DoodleDraw.shape(self, PackedVector2Array([Vector2(-38, -16), Vector2(-30, -4), Vector2(-44, -10)]), paper.darkened(0.05), OUTLINE, 2.2, 0.6, 713)
 	DoodleDraw.line(self, Vector2(46.0, 0.0), Vector2(-18.0, 0.0), OUTLINE, 2.4, 0.4, 714)
 	DoodleDraw.hatch_rect(self, Rect2(-28.0, 2.0, 40.0, 7.0), Color(OUTLINE, 0.3), 5.0, 1.0, 0.3, 715)
-	# Ametralladora frontal con retroceso
+	# Front machine gun with recoil
 	DoodleDraw.line(self, Vector2(40.0 - _kick, 5.0), Vector2(40.0 + GUN_LENGTH - _kick, 5.0), Color(0.3, 0.32, 0.36), 4.0, 0.3, 716)
-	# Piloto
+	# Pilot
 	if pilot != null:
 		DoodleDraw.ellipse(self, Vector2(-6.0, -9.0), Vector2(6.0, 6.0), Color(1.0, 0.93, 0.8), OUTLINE, 2.0, 0.4, 717)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -1,8 +1,8 @@
 class_name StateMachine
 extends Node
-## Máquina de estados reutilizable (jugador, enemigos, jefes).
-## Los estados son nodos State hijos, o se añaden por código con add_state().
-## Los nombres se comparan en minúsculas.
+## Reusable state machine (player, enemies, bosses).
+## States are child State nodes, or are added in code with add_state().
+## Names are compared in lowercase.
 
 signal state_changed(previous: StringName, next: StringName)
 
@@ -14,7 +14,7 @@ var current_name: StringName = &""
 var _states: Dictionary = {}
 
 
-## Llamar una vez desde el dueño cuando ya tiene todo listo.
+## Call once from the owner when everything is ready.
 func setup(owner_actor: Node) -> void:
 	actor = owner_actor
 	for child: Node in get_children():
@@ -26,7 +26,7 @@ func setup(owner_actor: Node) -> void:
 		transition_to(initial_state)
 
 
-## Añade un estado construido por código.
+## Adds a state built in code.
 func add_state(state_name: StringName, state: State) -> void:
 	state.name = String(state_name)
 	if state.get_parent() == null:
@@ -38,7 +38,7 @@ func add_state(state_name: StringName, state: State) -> void:
 func transition_to(next: StringName, data: Dictionary = {}) -> void:
 	var key: StringName = StringName(String(next).to_lower())
 	if not _states.has(key):
-		push_warning("StateMachine: estado inexistente '%s'" % next)
+		push_warning("StateMachine: unknown state '%s'" % next)
 		return
 	var previous: StringName = current_name
 	if current_state != null:

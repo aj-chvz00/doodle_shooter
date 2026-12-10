@@ -1,9 +1,9 @@
 class_name BaseVehicle
 extends CharacterBody2D
-## Vehículo montable. El jugador sube/baja con "interact". Mientras lo pilota, el
-## jugador queda oculto y sin colisión, y el vehículo usa su arma con el ratón
-## (o joystick) y "shoot". Al destruirse explota y expulsa al jugador.
-## Las subclases (Jeep, PaperPlane) implementan _drive(), _idle() y _draw().
+## Rideable vehicle. The player enters/exits with "interact". While piloting, the
+## player is hidden and collisionless, and the vehicle uses its weapon with the mouse
+## (or joystick) and "shoot". When destroyed it explodes and ejects the player.
+## Subclasses (Jeep, PaperPlane) implement _drive(), _idle() and _draw().
 
 const MOUNT_MARGIN: float = 40.0
 const HURTBOX_SCALE: float = 0.9
@@ -39,7 +39,7 @@ func setup(vehicle_data: VehicleData) -> void:
 
 func _ready() -> void:
 	if data == null:
-		push_error("BaseVehicle sin VehicleData")
+		push_error("BaseVehicle has no VehicleData")
 		queue_free()
 		return
 	add_to_group("vehicles")
@@ -60,7 +60,7 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	health.health_changed.connect(_on_health_changed)
 
-	# Los proyectiles enemigos buscan la capa "player": el vehículo ocupado la usa
+	# Enemy projectiles look for the "player" layer: the occupied vehicle uses it
 	hurtbox = HurtboxComponent.new()
 	hurtbox.health = health
 	hurtbox.collision_layer = Layers.PLAYER
@@ -72,7 +72,7 @@ func _ready() -> void:
 	hurt_collider.position = _center
 	hurtbox.add_child(hurt_collider)
 	add_child(hurtbox)
-	hurtbox.set_enabled(false)  # Aparcado = invulnerable
+	hurtbox.set_enabled(false)  # Parked = invulnerable
 	hurtbox.hurt.connect(_on_hurt)
 
 	flash = FlashOnHitComponent.new()
@@ -96,22 +96,22 @@ func _ready() -> void:
 	_build_extra()
 
 
-# ------------------------------------------------------------ Virtuales
+# ------------------------------------------------------------ Virtual methods
 func _build_extra() -> void:
 	pass
 
 
-## Movimiento con piloto (llama a move_and_slide).
+## Movement with a pilot (calls move_and_slide).
 func _drive(_delta: float) -> void:
 	move_and_slide()
 
 
-## Movimiento sin piloto (llama a move_and_slide).
+## Movement without a pilot (calls move_and_slide).
 func _idle(_delta: float) -> void:
 	move_and_slide()
 
 
-## Punto desde el que apunta/dispara el arma.
+## Point from which the weapon aims/fires.
 func turret_global() -> Vector2:
 	return global_position + _center
 
@@ -120,14 +120,14 @@ func fire_direction() -> Vector2:
 	return aim_direction
 
 
-## Dónde aparece el jugador al bajar (relativo al vehículo).
+## Where the player appears when exiting (relative to the vehicle).
 func dismount_point() -> Vector2:
 	return Vector2(0.0, -data.size.y - 6.0)
 
 
-# ------------------------------------------------------------ Piloto
-## Posición del jugador mientras pilota: su brazo (hombro) queda sobre la torreta,
-## así el apuntado del ratón se calcula desde el arma del vehículo.
+# ------------------------------------------------------------ Pilot
+## Player position while piloting: the arm (shoulder) sits over the turret,
+## so mouse aiming is computed from the vehicle's weapon.
 func seat_global() -> Vector2:
 	return turret_global() - Player.SHOULDER_STAND
 
@@ -161,7 +161,7 @@ func _on_mount_body_exited(body: Node2D) -> void:
 		_nearby = null
 
 
-# ------------------------------------------------------------ Bucle
+# ------------------------------------------------------------ Loop
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_kick = maxf(0.0, _kick - KICK_RECOVERY * delta)
@@ -197,7 +197,7 @@ func _try_fire() -> void:
 	AudioManager.play_sfx(weapon.sfx_id, -2.0, 1.0, 0.05)
 
 
-# ------------------------------------------------------------ Daño
+# ------------------------------------------------------------ Damage
 func _on_hurt(_applied: int, _hitbox: HitboxComponent) -> void:
 	flash.flash()
 	AudioManager.play_sfx(&"hit", -6.0, 0.8)
@@ -220,7 +220,7 @@ func _on_died() -> void:
 	queue_free()
 
 
-# ------------------------------------------------------------ Dibujo
+# ------------------------------------------------------------ Drawing
 func _draw_prompt() -> void:
 	if pilot == null and _nearby != null:
 		draw_string(ThemeDB.fallback_font, Vector2(-80.0, -data.size.y - PROMPT_Y_MARGIN - (data.size.y * 0.5 if data.kind == VehicleData.Kind.AIR else 0.0)),

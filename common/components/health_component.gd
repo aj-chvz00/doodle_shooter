@@ -1,6 +1,6 @@
 class_name HealthComponent
 extends Node
-## Vida de cualquier actor. Emite señales; no conoce a su dueño.
+## Health of any actor. Emits signals; does not know its owner.
 
 signal health_changed(current: int, maximum: int)
 signal damaged(amount: int)
@@ -8,7 +8,7 @@ signal healed(amount: int)
 signal died
 
 @export var max_health: int = 30
-## Mientras sea true ignora todo el daño (i-frames, dash, invencibilidad).
+## While true, ignores all damage (i-frames, dash, invincibility).
 @export var invulnerable: bool = false
 
 var current_health: int = 0
@@ -21,7 +21,7 @@ func _ready() -> void:
 		setup(max_health)
 
 
-## Configura la vida máxima y la rellena (útil al crear actores por código).
+## Sets max health and fills it (useful when creating actors in code).
 func setup(new_max: int) -> void:
 	max_health = new_max
 	current_health = new_max
@@ -30,7 +30,7 @@ func setup(new_max: int) -> void:
 	health_changed.emit(current_health, max_health)
 
 
-## Aplica daño. Devuelve el daño realmente aplicado (0 si fue ignorado).
+## Applies damage. Returns the damage actually applied (0 if ignored).
 func take_damage(amount: int) -> int:
 	if invulnerable or is_dead or amount <= 0:
 		return 0

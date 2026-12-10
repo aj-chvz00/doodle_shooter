@@ -1,7 +1,7 @@
 class_name Checkpoint
 extends Node2D
-## Checkpoint (bandera de papel). Se activa cuando el jugador pasa cerca, incluso
-## en vehículo. Avisa por señal; el nivel guarda el punto de reaparición.
+## Checkpoint (paper flag). Activates when the player passes nearby, even in a
+## vehicle. Notifies via signal; the level stores the respawn point.
 
 signal reached(checkpoint: Checkpoint)
 

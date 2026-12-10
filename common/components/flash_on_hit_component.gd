@@ -1,8 +1,8 @@
 class_name FlashOnHitComponent
 extends Node
-## Feedback visual: destello al recibir daño y parpadeo durante i-frames.
-## El destello anima solo los canales RGB de `modulate` y el parpadeo solo el
-## canal alfa, así pueden ocurrir a la vez sin pisarse.
+## Visual feedback: flash on taking damage and blinking during i-frames.
+## The flash animates only the RGB channels of `modulate` and the blink only the
+## alpha channel, so both can happen at once without clashing.
 
 @export var target: CanvasItem
 @export var flash_color: Color = Color(1.0, 0.35, 0.35)
@@ -14,7 +14,7 @@ var _flash_tween: Tween
 var _blink_tween: Tween
 
 
-## `color_override` con alfa > 0 sustituye a flash_color solo en este destello.
+## `color_override` with alpha > 0 replaces flash_color for this flash only.
 func flash(color_override: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
 	if target == null:
 		return
@@ -29,7 +29,7 @@ func flash(color_override: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
 		_flash_tween.tween_property(target, channel, 1.0, flash_time)
 
 
-## Parpadeo durante `duration` segundos (i-frames).
+## Blinks for `duration` seconds (i-frames).
 func start_blink(duration: float) -> void:
 	if target == null:
 		return

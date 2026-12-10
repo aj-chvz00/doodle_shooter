@@ -1,7 +1,7 @@
 class_name PlayerStates
 extends RefCounted
-## Estados del jugador (usan la StateMachine reutilizable de common/state_machine).
-## ground: suelo (idle/correr/agacharse) | air: salto/caída | dash | dead.
+## Player states (use the reusable StateMachine from common/state_machine).
+## ground: on floor (idle/run/crouch) | air: jump/fall | dash | dead.
 
 const DEAD_FRICTION: float = 600.0
 const DEAD_ROTATION_DEGREES: float = 80.0
@@ -35,10 +35,10 @@ class AirState extends State:
 		if player.try_dash():
 			return
 		player.apply_run(delta)
-		# Salto variable: soltar el botón recorta la subida
+		# Variable jump: releasing the button cuts the ascent short
 		if Input.is_action_just_released("jump") and player.velocity.y < 0.0:
 			player.velocity.y *= Player.JUMP_CUT_FACTOR
-		player.try_jump()  # Coyote time / doble salto
+		player.try_jump()  # Coyote time / double jump
 		var gravity_scale: float = 1.0 if player.velocity.y < 0.0 else Player.FALL_GRAVITY_SCALE
 		player.velocity_component.apply_gravity(player, delta, gravity_scale)
 		player.move_and_slide()

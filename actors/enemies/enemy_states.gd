@@ -1,7 +1,7 @@
 class_name EnemyStates
 extends RefCounted
-## Estados de los enemigos (StateMachine reutilizable):
-## patrol -> alert -> attack -> alert ...  |  flee (huida)  |  dead (muerte).
+## Enemy states (reusable StateMachine):
+## patrol -> alert -> attack -> alert ...  |  flee  |  dead.
 
 const ALERT_REACTION_TIME: float = 0.35
 const LOSE_TARGET_TIME: float = 2.5
@@ -77,7 +77,7 @@ class AlertState extends State:
 
 
 class AttackState extends State:
-	# Fases: 0 = aviso (telegrafía), 1 = ataque sostenido, 2 = recuperación
+	# Phases: 0 = warning (telegraph), 1 = sustained attack, 2 = recovery
 	var _phase: int = 0
 	var _time: float = 0.0
 	var _tick: float = 0.0

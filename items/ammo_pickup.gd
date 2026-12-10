@@ -1,6 +1,6 @@
 class_name AmmoPickup
 extends FallingPickup
-## Caja de munición: +1 cargador en cada arma con reserva.
+## Ammo box: +1 magazine for each weapon with reserve ammo.
 
 static func create(world_position: Vector2) -> AmmoPickup:
 	var pickup: AmmoPickup = AmmoPickup.new()

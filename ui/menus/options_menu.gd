@@ -1,12 +1,12 @@
 class_name OptionsMenu
 extends MenuScreen
-## Opciones: volúmenes, controles táctiles (modo, opacidad, tamaño), mostrar hitbox,
-## sacudida de pantalla y borrar progreso. Todo se guarda al instante (SaveSystem).
+## Options: volumes, touch controls (mode, opacity, size), hitbox display,
+## screen shake and progress reset. Everything saves instantly (SaveSystem).
 
 const SLIDER_SIZE: Vector2 = Vector2(280.0, 30.0)
 const LABEL_WIDTH: float = 240.0
 const TOUCH_MODES: PackedStringArray = ["auto", "on", "off"]
-const TOUCH_MODE_NAMES: PackedStringArray = ["Automático", "Siempre visibles", "Ocultos"]
+const TOUCH_MODE_NAMES: PackedStringArray = ["Auto", "Always visible", "Hidden"]
 const RESET_CONFIRM_TIME: float = 3.0
 
 var _reset_button: Button
@@ -14,19 +14,19 @@ var _reset_armed: bool = false
 
 
 func _title() -> String:
-	return "OPCIONES"
+	return "OPTIONS"
 
 
 func _populate() -> void:
-	_add_slider("Volumen general", "vol_master", 0.0, 1.0, 0.05, 1.0)
-	_add_slider("Música", "vol_music", 0.0, 1.0, 0.05, 0.8)
-	_add_slider("Efectos", "vol_sfx", 0.0, 1.0, 0.05, 1.0)
+	_add_slider("Master volume", "vol_master", 0.0, 1.0, 0.05, 1.0)
+	_add_slider("Music", "vol_music", 0.0, 1.0, 0.05, 0.8)
+	_add_slider("Effects", "vol_sfx", 0.0, 1.0, 0.05, 1.0)
 	_add_touch_mode()
-	_add_slider("Opacidad táctil", "touch_opacity", 0.2, 1.0, 0.05, 0.6)
-	_add_slider("Tamaño táctil", "touch_scale", 0.6, 1.5, 0.05, 1.0)
-	_add_toggle("Mostrar hitbox (corazón)", "show_hitbox", true)
-	_add_toggle("Sacudida de pantalla", "screen_shake", true)
-	_reset_button = UiKit.make_button("Borrar progreso", _on_reset_pressed, Vector2(320.0, 46.0))
+	_add_slider("Touch opacity", "touch_opacity", 0.2, 1.0, 0.05, 0.6)
+	_add_slider("Touch size", "touch_scale", 0.6, 1.5, 0.05, 1.0)
+	_add_toggle("Show hitbox (heart)", "show_hitbox", true)
+	_add_toggle("Screen shake", "screen_shake", true)
+	_reset_button = UiKit.make_button("Erase progress", _on_reset_pressed, Vector2(320.0, 46.0))
 	content.add_child(_reset_button)
 	add_back_button()
 
@@ -65,7 +65,7 @@ func _add_toggle(label_text: String, key: String, default_value: bool) -> void:
 
 
 func _add_touch_mode() -> void:
-	var row: HBoxContainer = _row("Controles táctiles")
+	var row: HBoxContainer = _row("Touch controls")
 	var options: OptionButton = OptionButton.new()
 	for name_text: String in TOUCH_MODE_NAMES:
 		options.add_item(name_text)
@@ -95,12 +95,12 @@ func _on_touch_mode_selected(index: int) -> void:
 func _on_reset_pressed() -> void:
 	if not _reset_armed:
 		_reset_armed = true
-		_reset_button.text = "¿Seguro? Pulsa otra vez"
+		_reset_button.text = "Sure? Press again"
 		get_tree().create_timer(RESET_CONFIRM_TIME).timeout.connect(_disarm_reset)
 		return
 	SaveSystem.reset_progress()
 	_disarm_reset()
-	_reset_button.text = "Progreso borrado"
+	_reset_button.text = "Progress erased"
 
 
 func _disarm_reset() -> void:
@@ -108,5 +108,5 @@ func _disarm_reset() -> void:
 		return
 	if _reset_armed:
 		_reset_armed = false
-		if _reset_button.text.begins_with("¿Seguro"):
-			_reset_button.text = "Borrar progreso"
+		if _reset_button.text.begins_with("Sure"):
+			_reset_button.text = "Erase progress"

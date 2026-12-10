@@ -1,8 +1,8 @@
 class_name EnemyBullet
 extends Node2D
-## Bala enemiga de bullet hell: círculo naranja grande y visible, velocidad moderada
-## y hitbox pequeña (más pequeña que el dibujo) para que esquivar sea justo.
-## Puede ondular (patrón de ondas). Dash e i-frames del jugador la atraviesan.
+## Bullet hell enemy bullet: large visible orange circle, moderate speed
+## and a small hitbox (smaller than the drawing) so dodging feels fair.
+## Can wave (wave pattern). The player's dash and i-frames pass through it.
 
 const VISUAL_RADIUS: float = 7.0
 const HITBOX_RADIUS: float = 4.0
@@ -23,7 +23,7 @@ var _age: float = 0.0
 var _initialized: bool = false
 
 
-## Configura la bala con un diccionario de BulletPattern.compute_shots().
+## Configures the bullet from a BulletPattern.compute_shots() dictionary.
 func setup(shot: Dictionary) -> void:
 	_direction = shot["direction"] as Vector2
 	_speed = float(shot["speed"])
@@ -54,7 +54,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not _initialized:
 		_initialized = true
-		_origin = global_position  # La posición se asigna justo después de add_child
+		_origin = global_position  # Position is assigned right after add_child
 	_age += delta
 	if _age >= lifetime:
 		queue_free()

@@ -1,8 +1,8 @@
 class_name ThrownProjectile
 extends CharacterBody2D
-## Proyectil arrojadizo con arco (gravedad propia) que rebota en el mundo.
-## - Granada: explota tras fuse_time.
-## - Molotov: se rompe al tocar el mundo o a un enemigo y crea una FireZone.
+## Arcing throwable projectile (own gravity) that bounces off the world.
+## - Grenade: explodes after fuse_time.
+## - Molotov: breaks on touching the world or an enemy and creates a FireZone.
 
 const BODY_RADIUS: float = 7.0
 const BOUNCE_DAMPING: float = 0.45
@@ -39,7 +39,7 @@ func _ready() -> void:
 	collider.shape = circle
 	add_child(collider)
 	if data.projectile_kind == WeaponData.PROJ_MOLOTOV:
-		# Sensor: la botella se rompe también al tocar un enemigo
+		# Sensor: the bottle also breaks when touching an enemy
 		var sensor: Area2D = Area2D.new()
 		sensor.collision_layer = 0
 		sensor.collision_mask = Layers.ENEMY if from_player else Layers.PLAYER
@@ -100,7 +100,7 @@ func _shatter() -> void:
 	queue_free()
 
 
-# Baja hasta el suelo para que el fuego quede apoyado
+# Drops to the ground so the fire rests on it
 func _find_floor(from: Vector2) -> Vector2:
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
 			from + Vector2(0.0, -FLOOR_RAY_UP), from + Vector2(0.0, FLOOR_RAY_DOWN), Layers.WORLD)

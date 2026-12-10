@@ -1,7 +1,7 @@
 class_name Pyromaniac
 extends BaseEnemy
-## Pirómano: escupe fuego en una llamarada sostenida que prende al jugador.
-## Resistente al fuego, débil a explosiones (lleva un tanque a la espalda).
+## Pyromaniac: spits fire in a sustained flame that ignites the player.
+## Fire resistant, weak to explosions (carries a tank on its back).
 
 const TANK_COLOR: Color = Color(0.92, 0.52, 0.20)
 const PILOT_MIN_HEIGHT: float = 8.0
@@ -28,9 +28,9 @@ func _perform_attack() -> void:
 
 
 func _draw_accessories(head: Vector2, neck_y: float, hip_y: float, s: float) -> void:
-	# Tanque a la espalda
+	# Tank on the back
 	DoodleDraw.ellipse(self, Vector2(-12.0, (neck_y + hip_y) * 0.5 / s) * s, Vector2(6.0, 12.0) * s, TANK_COLOR, DoodleDraw.OUTLINE_COLOR, 2.2, 0.5, 671)
-	# Máscara de gas
+	# Gas mask
 	DoodleDraw.ellipse(self, head + Vector2(7.0, 3.0) * s, Vector2(5.0, 5.0) * s, Color(0.35, 0.4, 0.35), DoodleDraw.OUTLINE_COLOR, 2.0, 0.4, 672)
 
 

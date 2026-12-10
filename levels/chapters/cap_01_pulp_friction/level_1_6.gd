@@ -1,7 +1,7 @@
 class_name Level_1_6
 extends BaseLevel
-## Nivel 1-6: sala del jefe final "Anton Chigurr". Arena cerrada con plataformas para
-## esquivar la lluvia de balas. Al derrotarlo aparece el maletín (meta).
+## Level 1-6: final boss room "Anton Chigurr". Closed arena with platforms to
+## dodge the rain of bullets. Defeating him spawns the briefcase (goal).
 
 const ARENA_SPAWN_X: float = 260.0
 const BOSS_X: float = 1800.0
@@ -17,9 +17,9 @@ func _parallax_style() -> StringName:
 
 func _build_level() -> void:
 	respawn_point = Vector2(ARENA_SPAWN_X, GROUND_Y)
-	goal_x = BOSS_X  # El medidor de progreso marca el camino hasta el jefe
+	goal_x = BOSS_X  # The progress meter tracks the way to the boss
 	add_ground(0.0, level_data.length_px, Color(0.78, 0.74, 0.68))
-	add_sign(380.0, "SALA DEL JEFE.\nCuando salga la moneda: esquiva.", "SALA DEL JEFE.\nCuando salga la moneda: esquiva.")
+	add_sign(380.0, "BOSS ROOM.\nWhen the coin flips: dodge.", "BOSS ROOM.\nWhen the coin flips: dodge.")
 	add_platform(560.0, 470.0, 220.0)
 	add_platform(1000.0, 390.0, 240.0)
 	add_platform(1440.0, 470.0, 220.0)
@@ -37,5 +37,5 @@ func _on_boss_defeated() -> void:
 
 
 func _spawn_goal() -> void:
-	add_sign(GOAL_X - 160.0, "¡La moneda cayó de tu lado!\nCoge el maletín.", "¡La moneda cayó de tu lado!\nCoge el maletín.")
-	add_goal(GOAL_X, "MALETÍN")
+	add_sign(GOAL_X - 160.0, "The coin landed on your side!\nGrab the briefcase.", "The coin landed on your side!\nGrab the briefcase.")
+	add_goal(GOAL_X, "BRIEFCASE")

@@ -1,11 +1,11 @@
 extends Node
-## Audio: buses Music/SFX, pool de reproductores y SFX sintetizados por código
-## (AudioStreamWAV), idénticos en Windows, Linux, Android e iOS.
+## Audio: Music/SFX buses, player pool and code-synthesized SFX
+## (AudioStreamWAV), identical on Windows, Linux, Android and iOS.
 ##
-## PARA USAR AUDIO REAL: coloca archivos en
-##   res://assets/audio/sfx/<id>.ogg   (o .wav/.mp3)  -> sustituyen al sintetizado
-##   res://assets/audio/music/<id>.ogg                 -> música (en bucle)
-## Ids de SFX usados: shoot, shoot_smg, shoot_heavy, explosion, jump, coin, hit,
+## TO USE REAL AUDIO: place files in
+##   res://assets/audio/sfx/<id>.ogg   (or .wav/.mp3)  -> replace the synthesized one
+##   res://assets/audio/music/<id>.ogg                 -> music (looped)
+## SFX ids used: shoot, shoot_smg, shoot_heavy, explosion, jump, coin, hit,
 ## hurt, dash, reload, pickup, powerup, click, flame, throw, death, laser_warn.
 
 const MIX_RATE: int = 22050
@@ -41,7 +41,7 @@ func _ready() -> void:
 	apply_volumes()
 
 
-# Crea los buses Music y SFX si no existen (no requiere default_bus_layout.tres)
+# Creates the Music and SFX buses if missing (no default_bus_layout.tres needed)
 func _ensure_buses() -> void:
 	for bus_name: StringName in [BUS_MUSIC, BUS_SFX]:
 		if AudioServer.get_bus_index(bus_name) == -1:
@@ -85,7 +85,7 @@ func play_music(id: StringName) -> void:
 	var stream: AudioStream = _load_audio(MUSIC_DIR, id)
 	if stream == null:
 		_music_player.stop()
-		return  # Placeholder: aún no hay archivo de música
+		return  # Placeholder: no music file yet
 	if stream is AudioStreamOggVorbis:
 		(stream as AudioStreamOggVorbis).loop = true
 	_music_player.stream = stream
@@ -97,12 +97,12 @@ func stop_music() -> void:
 	_music_player.stop()
 
 
-# ------------------------------------------------------------ Carga de SFX
+# ------------------------------------------------------------ SFX loading
 func _get_sfx(id: StringName) -> AudioStream:
 	if not _sfx_cache.has(id):
 		var file_stream: AudioStream = _load_audio(SFX_DIR, id)
 		if file_stream != null:
-			_sfx_cache[id] = file_stream  # Archivo real tiene prioridad
+			_sfx_cache[id] = file_stream  # Real file takes priority
 		else:
 			return null
 	return _sfx_cache[id] as AudioStream
@@ -116,9 +116,9 @@ func _load_audio(dir: String, id: StringName) -> AudioStream:
 	return null
 
 
-# ------------------------------------------------ SFX procedurales (placeholders)
+# ------------------------------------------------ Procedural SFX (placeholders)
 func _build_procedural_sfx() -> void:
-	#              id            dur   f0     f1    ruido decay cuadrada vol  suavizado
+	#              id            dur   f0     f1    noise decay square vol  smoothing
 	_register(&"shoot",       _synth(0.10, 520.0, 120.0, 0.6, 5.0, false, 0.5, 0.35))
 	_register(&"shoot_smg",   _synth(0.06, 700.0, 200.0, 0.6, 4.0, false, 0.45, 0.35))
 	_register(&"shoot_heavy", _synth(0.18, 300.0, 60.0, 0.7, 5.0, false, 0.6, 0.25))
@@ -138,14 +138,14 @@ func _build_procedural_sfx() -> void:
 	_register(&"laser_warn",  _synth(0.30, 1200.0, 1200.0, 0.0, 1.0, false, 0.2, 0.35))
 
 
-# Guarda el sintetizado solo si no hay archivo real con ese id
+# Stores the synthesized one only if no real file has that id
 func _register(id: StringName, stream: AudioStreamWAV) -> void:
 	if _load_audio(SFX_DIR, id) != null:
 		return
 	_sfx_cache[id] = stream
 
 
-# Sintetizador mínimo: tono (seno/cuadrada) con barrido de frecuencia + ruido filtrado
+# Minimal synthesizer: tone (sine/square) with frequency sweep + filtered noise
 func _synth(duration: float, f0: float, f1: float, noise_mix: float, decay: float,
 		square: bool, volume: float, smoothing: float) -> AudioStreamWAV:
 	var count: int = int(duration * MIX_RATE)

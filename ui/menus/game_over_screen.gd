@@ -1,12 +1,12 @@
 class_name GameOverScreen
 extends CanvasLayer
-## Pantalla de Game Over: reintentar desde el último checkpoint, reiniciar o salir.
+## Game Over screen: retry from the last checkpoint, restart or quit.
 
 const TAUNTS: PackedStringArray = [
-	"El maletín sigue brillando. Tú, menos.",
-	"Eso no estaba en el guion.",
-	"Hasta el boceto a lápiz sobrevive más.",
-	"Borrón y cuenta nueva.",
+	"The briefcase still glows. You, less so.",
+	"That was not in the script.",
+	"Even a pencil sketch lasts longer.",
+	"Smudge it out and start over.",
 ]
 
 var _has_checkpoint: bool = false
@@ -34,17 +34,17 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
 
-	var title: Label = UiKit.make_label("¡GAME OVER!", 46, Color(0.7, 0.1, 0.1))
+	var title: Label = UiKit.make_label("GAME OVER!", 46, Color(0.7, 0.1, 0.1))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var taunt: Label = UiKit.make_label(TAUNTS[randi() % TAUNTS.size()], 22)
 	taunt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(taunt)
-	var coins: Label = UiKit.make_label("Monedas conservadas: la mitad", 20, Color(UiKit.INK, 0.7))
+	var coins: Label = UiKit.make_label("Coins kept: half", 20, Color(UiKit.INK, 0.7))
 	coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(coins)
 
-	var retry_text: String = "Reintentar desde el checkpoint" if _has_checkpoint else "Reintentar desde el inicio"
+	var retry_text: String = "Retry from checkpoint" if _has_checkpoint else "Retry from start"
 	box.add_child(UiKit.make_button(retry_text, func() -> void: Events.screen_requested.emit(&"retry", {})))
-	box.add_child(UiKit.make_button("Reiniciar nivel", func() -> void: Events.screen_requested.emit(&"restart_level", {})))
-	box.add_child(UiKit.make_button("Menú principal", func() -> void: GameManager.return_to_menu()))
+	box.add_child(UiKit.make_button("Restart level", func() -> void: Events.screen_requested.emit(&"restart_level", {})))
+	box.add_child(UiKit.make_button("Main menu", func() -> void: GameManager.return_to_menu()))

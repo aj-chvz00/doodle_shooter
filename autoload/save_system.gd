@@ -1,11 +1,11 @@
 extends Node
-## Persistencia en user://save.json (funciona en Windows, Linux, Android e iOS).
-## Guarda con debounce y al pausar/cerrar la app (móviles pueden matar el proceso).
+## Persistence in user://save.json (works on Windows, Linux, Android and iOS).
+## Saves with debounce and when the app pauses/closes (mobile may kill the process).
 
 const SAVE_PATH: String = "user://save.json"
 const SAVE_VERSION: int = 1
 const SAVE_DEBOUNCE_SECONDS: float = 1.0
-const DEFAULT_SKIN: String = "soldado_garabato"
+const DEFAULT_SKIN: String = "doodle_soldier"
 const DEFAULT_WEAPON: String = "beretta"
 
 var data: Dictionary = {}
@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	# Guardado de seguridad al pausar la app (móvil) o cerrar la ventana (PC)
+	# Safety save when the app pauses (mobile) or the window closes (PC)
 	if what == NOTIFICATION_APPLICATION_PAUSED \
 			or what == NOTIFICATION_APPLICATION_FOCUS_OUT \
 			or what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -58,20 +58,20 @@ func load_game() -> void:
 		return
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file == null:
-		push_warning("SaveSystem: no se pudo abrir el guardado.")
+		push_warning("SaveSystem: could not open the save file.")
 		return
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
 	if parsed is Dictionary:
 		_merge(data, parsed as Dictionary)
 	else:
-		push_warning("SaveSystem: guardado corrupto, se usan valores por defecto.")
+		push_warning("SaveSystem: corrupt save file, using default values.")
 
 
 func save_game() -> void:
 	var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
-		push_warning("SaveSystem: no se pudo escribir el guardado.")
+		push_warning("SaveSystem: could not write the save file.")
 		return
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
@@ -80,12 +80,12 @@ func save_game() -> void:
 func reset_progress() -> void:
 	var settings: Dictionary = data["settings"]
 	data = _default_data()
-	data["settings"] = settings  # Conserva las opciones
+	data["settings"] = settings  # Keep the settings
 	save_game()
 	Events.coins_changed.emit(get_coins())
 
 
-# Mezcla recursiva: los valores del archivo sobrescriben los por defecto.
+# Recursive merge: file values override the defaults.
 func _merge(base: Dictionary, over: Dictionary) -> void:
 	for key: Variant in over:
 		if base.has(key) and base[key] is Dictionary and over[key] is Dictionary:
@@ -98,7 +98,7 @@ func _queue_save() -> void:
 	_save_timer.start()
 
 
-# --- Monedas ---
+# --- Coins ---
 func get_coins() -> int:
 	return int(data["coins"])
 
@@ -118,7 +118,7 @@ func spend_coins(amount: int) -> bool:
 	return true
 
 
-# --- Skins y armas ---
+# --- Skins and weapons ---
 func is_skin_unlocked(id: StringName) -> bool:
 	return (data["unlocked_skins"] as Array).has(String(id))
 
@@ -157,7 +157,7 @@ func set_starting_weapon(id: StringName) -> void:
 	_queue_save()
 
 
-# --- Niveles ---
+# --- Levels ---
 func is_level_completed(level_id: StringName) -> bool:
 	var levels: Dictionary = data["levels"]
 	return levels.has(String(level_id)) and bool((levels[String(level_id)] as Dictionary).get("completed", false))
@@ -189,7 +189,7 @@ func record_level(level_id: StringName, stars: int, time: float) -> void:
 	save_game()
 
 
-# --- Opciones ---
+# --- Settings ---
 func get_setting(key: String, default_value: Variant = null) -> Variant:
 	return (data["settings"] as Dictionary).get(key, default_value)
 

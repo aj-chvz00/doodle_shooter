@@ -1,7 +1,7 @@
 class_name CustomizationMenu
 extends MenuScreen
-## Personalización: elegir skin y arma inicial; lo no desbloqueado se compra con las
-## monedas ganadas. Al pasar el ratón / pulsar se ve la vista previa.
+## Customization: pick a skin and starting weapon; locked items are bought with
+## earned coins. Hovering / pressing shows the preview.
 
 const ROW_SIZE: Vector2 = Vector2(400.0, 44.0)
 const LIST_HEIGHT: float = 330.0
@@ -15,7 +15,7 @@ var _preview: CustomizationPreview
 
 
 func _title() -> String:
-	return "PERSONALIZACIÓN"
+	return "CUSTOMIZATION"
 
 
 func _populate() -> void:
@@ -37,7 +37,7 @@ func _populate() -> void:
 	columns.add_child(skins_column)
 
 	var weapons_column: VBoxContainer = VBoxContainer.new()
-	weapons_column.add_child(UiKit.make_label("Arma inicial", 26, Color(0.7, 0.2, 0.15)))
+	weapons_column.add_child(UiKit.make_label("Starting weapon", 26, Color(0.7, 0.2, 0.15)))
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(ROW_SIZE.x + 24.0, LIST_HEIGHT + 90.0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -57,7 +57,7 @@ func _populate() -> void:
 
 
 func _refresh() -> void:
-	_coins_label.text = "Monedas: %d" % SaveSystem.get_coins()
+	_coins_label.text = "Coins: %d" % SaveSystem.get_coins()
 	for child: Node in _skins_box.get_children():
 		child.queue_free()
 	for child: Node in _weapons_box.get_children():
@@ -82,25 +82,25 @@ func _refresh() -> void:
 
 func _skin_text(skin: SkinData) -> String:
 	if SaveSystem.get_selected_skin() == skin.id:
-		return "%s  - EQUIPADA" % skin.display_name
+		return "%s  - EQUIPPED" % skin.display_name
 	if SaveSystem.is_skin_unlocked(skin.id):
-		return "%s  - usar" % skin.display_name
-	return "%s  - comprar (%d)" % [skin.display_name, skin.price]
+		return "%s  - use" % skin.display_name
+	return "%s  - buy (%d)" % [skin.display_name, skin.price]
 
 
 func _weapon_text(weapon: WeaponData) -> String:
 	if SaveSystem.get_starting_weapon() == weapon.id:
-		return "%s  - INICIAL" % weapon.display_name
+		return "%s  - STARTING" % weapon.display_name
 	if SaveSystem.is_weapon_unlocked(weapon.id) or weapon.price <= 0:
-		return "%s  - usar" % weapon.display_name
-	return "%s  - comprar (%d)" % [weapon.display_name, weapon.price]
+		return "%s  - use" % weapon.display_name
+	return "%s  - buy (%d)" % [weapon.display_name, weapon.price]
 
 
 func _on_skin_pressed(skin: SkinData) -> void:
 	_preview.show_skin(skin)
 	if not SaveSystem.is_skin_unlocked(skin.id):
 		if not SaveSystem.spend_coins(skin.price):
-			_show_feedback("Te faltan monedas para %s" % skin.display_name)
+			_show_feedback("Not enough coins for %s" % skin.display_name)
 			return
 		SaveSystem.unlock_skin(skin.id)
 		AudioManager.play_sfx(&"powerup")
@@ -112,7 +112,7 @@ func _on_weapon_pressed(weapon: WeaponData) -> void:
 	_preview.show_weapon(weapon)
 	if not SaveSystem.is_weapon_unlocked(weapon.id) and weapon.price > 0:
 		if not SaveSystem.spend_coins(weapon.price):
-			_show_feedback("Te faltan monedas para %s" % weapon.display_name)
+			_show_feedback("Not enough coins for %s" % weapon.display_name)
 			return
 		SaveSystem.unlock_weapon(weapon.id)
 		AudioManager.play_sfx(&"powerup")

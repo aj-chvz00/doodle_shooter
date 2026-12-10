@@ -1,6 +1,6 @@
 class_name LevelSign
 extends Node2D
-## Cartel de papel con texto (tutorial implícito y chistes). Origen = pie del poste.
+## Paper sign with text (implicit tutorial and jokes). Origin = foot of the post.
 
 const PADDING: Vector2 = Vector2(10.0, 8.0)
 const FONT_SIZE: int = 16

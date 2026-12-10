@@ -1,8 +1,8 @@
 class_name WeaponState
 extends RefCounted
-## Estado de un arma equipada: cargador y munición de reserva.
+## State of an equipped weapon: magazine and reserve ammo.
 
-const RESERVE_CAP_FACTOR: int = 2  # Reserva máxima = reserve_ammo x 2
+const RESERVE_CAP_FACTOR: int = 2  # Max reserve = reserve_ammo x 2
 
 var data: WeaponData
 var in_mag: int = 0

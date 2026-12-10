@@ -1,7 +1,7 @@
 class_name UiKit
 extends RefCounted
-## Utilidades de interfaz con estilo "papel de cuaderno": etiquetas, botones y paneles.
-## Si añades una fuente manuscrita en res://assets/fonts/handwritten.ttf se usa sola.
+## Interface helpers in a "notebook paper" style: labels, buttons and panels.
+## If you add a handwritten font at res://assets/fonts/handwritten.ttf it is used automatically.
 
 const FONT_PATH: String = "res://assets/fonts/handwritten.ttf"
 const INK: Color = Color(0.10, 0.12, 0.30)

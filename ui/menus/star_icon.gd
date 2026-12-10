@@ -1,6 +1,6 @@
 class_name StarIcon
 extends Control
-## Estrella garabateada (llena o vacía) para las pantallas de victoria y selección.
+## Doodled star (filled or empty) for the victory and selection screens.
 
 const POINTS: int = 5
 const OUTER: float = 0.48
