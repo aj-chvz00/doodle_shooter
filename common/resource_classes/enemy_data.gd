@@ -31,8 +31,9 @@ extends Resource
 @export var approaches: bool = true
 
 @export_group("Armamento")
+## Weapon carried and fired through ProjectileSpawner (same model as the player's).
 @export var weapon: WeaponData
-## BulletPattern (Parte 5). Se tipa como Resource para evitar dependencias.
+## Bullet-hell patterns (drones, mini-bosses, bosses). When empty the enemy fires its weapon.
 @export var patterns: Array[Resource] = []
 
 @export_group("Resistencias (1 = normal, <1 resiste, >1 débil)")
@@ -43,6 +44,8 @@ extends Resource
 @export_group("Recompensa")
 @export var coin_reward: int = 3
 @export var score: int = 100
+## Chance (0-1) that the carried weapon drops on death. Picked up automatically.
+@export_range(0.0, 1.0) var weapon_drop_chance: float = 1.0
 ## Cada entrada: {"id": StringName, "chance": 0.0-1.0}
 @export var drop_table: Array[Dictionary] = []
 

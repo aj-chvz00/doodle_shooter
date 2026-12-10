@@ -1,21 +1,18 @@
 class_name Bullet
 extends Node2D
-## Bala. Del jugador: trazo de tinta rápido. Enemiga: círculo naranja visible,
-## de hitbox pequeña, para poder esquivarla (estilo Undertale).
-## Se destruye al impactar con un hurtbox o con el mundo.
+## Standard weapon bullet: a fast ink tracer. Player and enemy weapons fire the SAME
+## bullet (same look, same hitbox shape); only the collision team changes.
+## The orange "red ball" look belongs exclusively to EnemyBullet (bullet-hell patterns
+## and obstacles). Destroyed on hitting a hurtbox or the world.
 
 const TRACER_LENGTH: float = 14.0
 const TRACER_WIDTH: float = 3.0
 const HITBOX_THICKNESS: float = 6.0
 const MIN_HITBOX_LENGTH: float = 12.0
-const HITBOX_LENGTH_FACTOR: float = 1.5  # Cubre el recorrido de 1.5 frames (evita atravesar)
+const HITBOX_LENGTH_FACTOR: float = 1.5  # Covers 1.5 frames of travel (prevents tunnelling)
 const PHYSICS_FPS: float = 60.0
 const HITBOX_TAIL_OFFSET: float = 4.0
-const ENEMY_VISUAL_RADIUS: float = 6.0
-const ENEMY_HITBOX_RADIUS: float = 4.0
-const PLAYER_COLOR: Color = Color(0.1, 0.1, 0.15)
-const ENEMY_COLOR: Color = Color(1.0, 0.45, 0.2)
-const ENEMY_OUTLINE: Color = Color(0.45, 0.1, 0.05)
+const TRACER_COLOR: Color = Color(0.1, 0.1, 0.15)
 
 var velocity: Vector2 = Vector2.ZERO
 var lifetime: float = 1.0
@@ -35,22 +32,20 @@ func setup(weapon: WeaponData, direction: Vector2, final_damage: int, player_own
 
 
 func _ready() -> void:
+	# Enemy-team bullets can be cleared in bulk (boss phase change, player respawn)
+	if not from_player:
+		add_to_group("enemy_bullets")
 	hitbox = HitboxComponent.new()
 	hitbox.damage = damage
 	hitbox.damage_type = damage_type
 	hitbox.collision_layer = Layers.PLAYER_PROJECTILE if from_player else Layers.ENEMY_PROJECTILE
 	hitbox.collision_mask = (Layers.ENEMY if from_player else Layers.PLAYER) | Layers.WORLD
+	var length: float = maxf(MIN_HITBOX_LENGTH, velocity.length() / PHYSICS_FPS * HITBOX_LENGTH_FACTOR)
+	var box: RectangleShape2D = RectangleShape2D.new()
+	box.size = Vector2(length, HITBOX_THICKNESS)
 	var collider: CollisionShape2D = CollisionShape2D.new()
-	if from_player:
-		var length: float = maxf(MIN_HITBOX_LENGTH, velocity.length() / PHYSICS_FPS * HITBOX_LENGTH_FACTOR)
-		var box: RectangleShape2D = RectangleShape2D.new()
-		box.size = Vector2(length, HITBOX_THICKNESS)
-		collider.shape = box
-		collider.position = Vector2(-length * 0.5 + HITBOX_TAIL_OFFSET, 0.0)
-	else:
-		var circle: CircleShape2D = CircleShape2D.new()
-		circle.radius = ENEMY_HITBOX_RADIUS
-		collider.shape = circle
+	collider.shape = box
+	collider.position = Vector2(-length * 0.5 + HITBOX_TAIL_OFFSET, 0.0)
 	hitbox.add_child(collider)
 	add_child(hitbox)
 	hitbox.hit_landed.connect(_on_hit_landed)
@@ -73,9 +68,5 @@ func _on_body_entered(_body: Node2D) -> void:
 
 
 func _draw() -> void:
-	if from_player:
-		draw_line(Vector2(-TRACER_LENGTH, 0.0), Vector2.ZERO, PLAYER_COLOR, TRACER_WIDTH, true)
-		draw_circle(Vector2.ZERO, TRACER_WIDTH * 0.7, PLAYER_COLOR)
-	else:
-		draw_circle(Vector2.ZERO, ENEMY_VISUAL_RADIUS, ENEMY_COLOR)
-		draw_arc(Vector2.ZERO, ENEMY_VISUAL_RADIUS, 0.0, TAU, 16, ENEMY_OUTLINE, 2.0, true)
+	draw_line(Vector2(-TRACER_LENGTH, 0.0), Vector2.ZERO, TRACER_COLOR, TRACER_WIDTH, true)
+	draw_circle(Vector2.ZERO, TRACER_WIDTH * 0.7, TRACER_COLOR)

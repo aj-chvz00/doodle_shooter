@@ -1,13 +1,14 @@
 class_name WeaponHandler
 extends Node
-## Gestiona las armas del jugador: 3 slots (primaria, secundaria, arrojadiza),
-## disparo según el modo del WeaponData (semi, auto, ráfaga, explosivo, continuo,
-## arrojadizo), munición, recarga, giro previo (minigun), dispersión y retroceso.
-## Los powerups (Parte 6) modifican damage_multiplier, fire_rate_multiplier e
-## infinite_ammo_active.
+## Player weapons: an inventory of any number of weapons (the weapon wheel), each
+## with its own ammo. Picking a weapon up only STORES it (or adds ammo if already
+## owned); the player picks what to hold with next/previous: mouse wheel, Q, D-pad
+## or a swipe on the wheel (touch). Fire modes: semi, auto, burst, explosive,
+## continuous and thrown, plus ammo, reload, windup (minigun), spread and recoil.
+## Projectiles are created by ProjectileSpawner (shared with enemies and vehicles).
+## Powerups modify damage_multiplier, fire_rate_multiplier and infinite_ammo_active.
 
-const SLOT_COUNT: int = 3
-const FIRE_BUFFER_TIME: float = 0.12  # Un clic adelantado no se pierde
+const FIRE_BUFFER_TIME: float = 0.12  # An early click is not lost
 const DRY_FIRE_COOLDOWN: float = 0.25
 const WINDUP_DECAY_FACTOR: float = 1.5
 const RECOIL_KICK_FACTOR: float = 0.12
@@ -20,10 +21,13 @@ const THROW_UPWARD_BIAS: float = -140.0
 const THROW_INHERIT_VELOCITY: float = 0.5
 const THROW_SPAWN_DISTANCE: float = 18.0
 const THROW_KICK: float = 4.0
+const ACTION_NEXT: StringName = &"weapon_next"
+const ACTION_PREVIOUS: StringName = &"weapon_prev"
 
 var player: Player
-var slots: Array[WeaponState] = []
-var current_slot: int = -1
+## Weapons carried, in wheel order (pickup order).
+var inventory: Array[WeaponState] = []
+var current_index: int = -1
 var damage_multiplier: float = 1.0
 var fire_rate_multiplier: float = 1.0
 var infinite_ammo_active: bool = false
@@ -38,92 +42,140 @@ var _burst_left: int = 0
 var _burst_timer: float = 0.0
 
 
-func _init() -> void:
-	slots.resize(SLOT_COUNT)
+func _ready() -> void:
+	ensure_input_actions()
 
 
-# --------------------------------------------------------------- Equipo
-## Beretta siempre + arma inicial elegida en Personalización.
+## Registers the wheel actions if project.godot does not define them
+## (mouse wheel and D-pad). Safe to call many times.
+static func ensure_input_actions() -> void:
+	_ensure_action(ACTION_NEXT, MOUSE_BUTTON_WHEEL_DOWN, JOY_BUTTON_DPAD_RIGHT)
+	_ensure_action(ACTION_PREVIOUS, MOUSE_BUTTON_WHEEL_UP, JOY_BUTTON_DPAD_LEFT)
+
+
+static func _ensure_action(action: StringName, wheel: MouseButton, pad: JoyButton) -> void:
+	if InputMap.has_action(action):
+		return
+	InputMap.add_action(action)
+	var wheel_event: InputEventMouseButton = InputEventMouseButton.new()
+	wheel_event.button_index = wheel
+	wheel_event.pressed = true
+	InputMap.action_add_event(action, wheel_event)
+	var pad_event: InputEventJoypadButton = InputEventJoypadButton.new()
+	pad_event.button_index = pad
+	pad_event.pressed = true
+	InputMap.action_add_event(action, pad_event)
+
+
+# --------------------------------------------------------------- Inventory
+## The pistol (with limited ammo) + the starting weapon chosen in Customization.
 func equip_loadout() -> void:
-	var beretta: WeaponData = GameManager.get_weapon(&"beretta")
-	if beretta != null:
-		give_weapon(beretta, false)
+	var pistol: WeaponData = GameManager.get_weapon(&"beretta")
+	if pistol != null:
+		_store_weapon(pistol)
 	var start_id: StringName = SaveSystem.get_starting_weapon()
 	if start_id != &"beretta":
 		var start_weapon: WeaponData = GameManager.get_weapon(start_id)
 		if start_weapon != null:
-			give_weapon(start_weapon, false)
+			_store_weapon(start_weapon)
 	_equip_best()
 
 
-## Añade un arma a su slot (o munición si ya la tiene). Equipa si auto_equip.
-func give_weapon(data: WeaponData, auto_equip: bool = true) -> void:
-	var index: int = int(data.slot)
-	var existing: WeaponState = slots[index]
-	if existing != null and existing.data.id == data.id:
-		existing.add_ammo(data.magazine_size * 2)
-		if index == current_slot:
-			_emit_ammo()
-		return
-	slots[index] = WeaponState.new(data)
-	if auto_equip or current_slot == -1:
-		equip_slot(index)
+## Stores a weapon (or adds ammo if already owned). It does NOT equip it unless
+## `auto_equip` is true or the player is holding nothing.
+func give_weapon(data: WeaponData, auto_equip: bool = false) -> void:
+	var index: int = _store_weapon(data)
+	if current_index == -1 or auto_equip:
+		equip_index(index)
+	elif index == current_index:
+		_emit_ammo()
+	else:
+		_emit_inventory()
 
 
-func equip_slot(index: int) -> void:
-	if index < 0 or index >= SLOT_COUNT or slots[index] == null:
+func equip_index(index: int) -> void:
+	if index < 0 or index >= inventory.size():
 		return
-	current_slot = index
+	current_index = index
 	_reload_left = 0.0
 	_burst_left = 0
 	_windup = 0.0
 	_fire_buffer = 0.0
-	var state: WeaponState = slots[index]
+	var state: WeaponState = inventory[index]
 	player.arm.set_weapon(state.data)
 	AudioManager.play_sfx(&"click", -8.0)
 	Events.weapon_changed.emit(state.data, index)
+	_emit_inventory()
 	_emit_ammo()
 
 
-func cycle_weapon() -> void:
-	for step: int in range(1, SLOT_COUNT + 1):
-		var index: int = (current_slot + step) % SLOT_COUNT
-		if slots[index] != null:
-			equip_slot(index)
-			return
+## Moves the wheel `step` positions (1 = next, -1 = previous).
+func cycle_weapon(step: int = 1) -> void:
+	if inventory.size() < 2:
+		return
+	equip_index(posmod(current_index + step, inventory.size()))
 
 
 func current() -> WeaponState:
-	if current_slot < 0:
+	if current_index < 0 or current_index >= inventory.size():
 		return null
-	return slots[current_slot]
+	return inventory[current_index]
+
+
+func _store_weapon(data: WeaponData) -> int:
+	var index: int = _index_of(data.id)
+	if index != -1:
+		inventory[index].add_ammo(data.magazine_size * 2)
+		return index
+	inventory.append(WeaponState.new(data))
+	return inventory.size() - 1
+
+
+func _index_of(weapon_id: StringName) -> int:
+	for i: int in inventory.size():
+		if inventory[i].data.id == weapon_id:
+			return i
+	return -1
 
 
 func _equip_best() -> void:
-	for index: int in [WeaponData.Slot.PRIMARY, WeaponData.Slot.SECONDARY, WeaponData.Slot.THROWABLE]:
-		if slots[index] != null:
-			equip_slot(index)
-			return
+	for slot: int in [WeaponData.Slot.PRIMARY, WeaponData.Slot.SECONDARY, WeaponData.Slot.THROWABLE]:
+		for i: int in inventory.size():
+			if int(inventory[i].data.slot) == slot:
+				equip_index(i)
+				return
 
 
-func _remove_slot(index: int) -> void:
-	slots[index] = null
-	if index == current_slot:
-		current_slot = -1
+func _remove_weapon(index: int) -> void:
+	if index < 0 or index >= inventory.size():
+		return
+	var was_current: bool = index == current_index
+	inventory.remove_at(index)
+	if was_current:
+		current_index = -1
 		_equip_best()
+		if current_index == -1:
+			player.arm.set_weapon(null)
+			_emit_inventory()
+	else:
+		if index < current_index:
+			current_index -= 1
+		_emit_inventory()
 
 
-## Vuelve a publicar la munición (los powerups lo usan).
+## Publishes the ammo again (powerups use it).
 func refresh_ammo() -> void:
 	_emit_ammo()
+	_emit_inventory()
 
 
-## Paquete de munición: +1 cargador en cada arma con reserva.
+## Ammo pack: +1 magazine on every weapon with a reserve.
 func give_ammo_pack() -> void:
-	for state: WeaponState in slots:
-		if state != null and not state.is_infinite():
+	for state: WeaponState in inventory:
+		if not state.is_infinite():
 			state.add_ammo(maxi(state.data.magazine_size, 1))
 	_emit_ammo()
+	_emit_inventory()
 
 
 func _emit_ammo() -> void:
@@ -133,10 +185,27 @@ func _emit_ammo() -> void:
 	Events.ammo_changed.emit(state.in_mag, state.reserve, state.is_infinite() or infinite_ammo_active)
 
 
-# ------------------------------------------------------------ Bucle principal
+func _emit_inventory() -> void:
+	Events.weapon_inventory_changed.emit(inventory, current_index)
+
+
+# ------------------------------------------------------------ Main loop
+func _can_use_weapons() -> bool:
+	return player != null and not player.is_dead and player.in_vehicle == null
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _can_use_weapons():
+		return
+	if event.is_action_pressed(ACTION_NEXT):
+		cycle_weapon(1)
+	elif event.is_action_pressed(ACTION_PREVIOUS):
+		cycle_weapon(-1)
+
+
 func _physics_process(delta: float) -> void:
-	if player == null or player.is_dead or player.in_vehicle != null:
-		return  # En un vehículo dispara el vehículo
+	if not _can_use_weapons():
+		return  # In a vehicle the vehicle fires
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_throw_cooldown = maxf(0.0, _throw_cooldown - delta)
 	var wants: bool = player.wants_to_fire()
@@ -147,7 +216,7 @@ func _physics_process(delta: float) -> void:
 	_was_firing = wants
 
 	if Input.is_action_just_pressed("swap_weapon"):
-		cycle_weapon()
+		cycle_weapon(1)
 	if Input.is_action_just_pressed("throw"):
 		_quick_throw()
 	if Input.is_action_just_pressed("reload"):
@@ -186,7 +255,7 @@ func _update_windup(delta: float, state: WeaponState, wants: bool) -> void:
 	player.weapon_speed_multiplier = data.move_speed_multiplier if (wants or _windup > 0.0) else 1.0
 
 
-# ------------------------------------------------------------------ Disparo
+# ------------------------------------------------------------------ Firing
 func _try_fire(state: WeaponState) -> bool:
 	var data: WeaponData = state.data
 	if data.fire_mode == WeaponData.FireMode.THROWN:
@@ -243,10 +312,8 @@ func _fire_once(state: WeaponState) -> void:
 	var direction: Vector2 = player.aim_direction
 	var muzzle: Vector2 = player.arm.get_muzzle_global()
 	var damage: int = maxi(1, roundi(float(data.damage) * damage_multiplier))
-	for i: int in maxi(data.pellets, 1):
-		var angle: float = direction.angle() + deg_to_rad(data.spread_degrees) * randf_range(-0.5, 0.5)
-		_spawn_projectile(parent, data, muzzle, Vector2.from_angle(angle), damage)
-	# Retroceso: empuje al jugador + patada visual + sacudida en armas pesadas
+	ProjectileSpawner.fire(parent, data, muzzle, direction, damage, true)
+	# Recoil: push on the player + visual kick + screen shake on heavy weapons
 	player.velocity.x -= direction.x * data.recoil
 	player.arm.kick(minf(data.recoil * RECOIL_KICK_FACTOR, MAX_KICK), data.fire_mode != WeaponData.FireMode.CONTINUOUS)
 	if data.recoil >= HEAVY_RECOIL:
@@ -257,31 +324,22 @@ func _fire_once(state: WeaponState) -> void:
 		start_reload()
 
 
-func _spawn_projectile(parent: Node, data: WeaponData, pos: Vector2, direction: Vector2, damage: int) -> void:
-	match data.projectile_kind:
-		WeaponData.PROJ_ROCKET:
-			var rocket: Rocket = Rocket.new()
-			rocket.setup(data, direction, damage, true)
-			parent.add_child(rocket)
-			rocket.global_position = pos
-		WeaponData.PROJ_FLAME:
-			var flame: FlameShot = FlameShot.new()
-			flame.setup(data, direction, damage, true)
-			parent.add_child(flame)
-			flame.global_position = pos
-		_:
-			var bullet: Bullet = Bullet.new()
-			bullet.setup(data, direction, damage, true)
-			parent.add_child(bullet)
-			bullet.global_position = pos
-
-
-# ------------------------------------------------------------------ Arrojadizas
-## Lanza el arma del slot arrojadizo sin cambiar de arma (acción "throw").
+# ------------------------------------------------------------------ Thrown
+## Throws the held throwable (or the first one carried) without switching weapons.
 func _quick_throw() -> void:
-	var state: WeaponState = slots[WeaponData.Slot.THROWABLE]
+	var state: WeaponState = _find_throwable()
 	if state != null:
 		_throw(state)
+
+
+func _find_throwable() -> WeaponState:
+	var held: WeaponState = current()
+	if held != null and held.data.fire_mode == WeaponData.FireMode.THROWN:
+		return held
+	for state: WeaponState in inventory:
+		if state.data.fire_mode == WeaponData.FireMode.THROWN:
+			return state
+	return null
 
 
 func _throw(state: WeaponState) -> bool:
@@ -300,20 +358,20 @@ func _throw(state: WeaponState) -> bool:
 	var origin: Vector2 = player.arm.global_position + player.aim_direction * THROW_SPAWN_DISTANCE
 	var launch: Vector2 = player.aim_direction * data.bullet_speed \
 			+ Vector2(player.velocity.x * THROW_INHERIT_VELOCITY, THROW_UPWARD_BIAS)
-	var thrown: ThrownProjectile = ThrownProjectile.new()
-	thrown.setup(data, launch, maxi(1, roundi(float(data.damage) * damage_multiplier)), true)
-	parent.add_child(thrown)
-	thrown.global_position = origin
+	var thrown_damage: int = maxi(1, roundi(float(data.damage) * damage_multiplier))
+	ProjectileSpawner.throw(parent, data, origin, launch, thrown_damage, true)
 	player.arm.kick(THROW_KICK, false)
 	AudioManager.play_sfx(data.sfx_id, -2.0, 1.0, PITCH_RANDOM)
 	if state.total_ammo() <= 0:
-		_remove_slot(int(data.slot))
-	elif int(data.slot) == current_slot:
+		_remove_weapon(inventory.find(state))
+	elif state == current():
 		_emit_ammo()
+	else:
+		_emit_inventory()
 	return true
 
 
-# ------------------------------------------------------------------ Recarga
+# ------------------------------------------------------------------ Reload
 func start_reload() -> void:
 	var state: WeaponState = current()
 	if state == null or _reload_left > 0.0 or not state.needs_reload():
@@ -341,3 +399,4 @@ func _update_reload(delta: float, state: WeaponState) -> void:
 		state.in_mag += taken
 		state.reserve -= taken
 	_emit_ammo()
+	_emit_inventory()

@@ -27,6 +27,14 @@ class _Collector extends RefCounted:
 	func register_resource(kind: StringName, res: Resource) -> void:
 		items.append({"kind": kind, "res": res})
 
+	# default_data.gd looks weapons up by id to derive enemy/vehicle weapons
+	func get_weapon(id: StringName) -> WeaponData:
+		for entry: Dictionary in items:
+			var res: Resource = entry["res"] as Resource
+			if entry["kind"] == &"weapon" and res.get("id") == id:
+				return res as WeaponData
+		return null
+
 
 func _run() -> void:
 	var collector: _Collector = _Collector.new()

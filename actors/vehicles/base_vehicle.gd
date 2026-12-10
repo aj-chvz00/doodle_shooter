@@ -191,12 +191,8 @@ func _try_fire() -> void:
 	_cooldown = weapon.shot_interval() / maxf(pilot.weapons.fire_rate_multiplier, 0.1)
 	var direction: Vector2 = fire_direction()
 	var damage: int = maxi(1, roundi(float(weapon.damage) * pilot.weapons.damage_multiplier))
-	for i: int in maxi(weapon.pellets, 1):
-		var angle: float = direction.angle() + deg_to_rad(weapon.spread_degrees) * randf_range(-0.5, 0.5)
-		var bullet: Bullet = Bullet.new()
-		bullet.setup(weapon, Vector2.from_angle(angle), damage, true)
-		parent.add_child(bullet)
-		bullet.global_position = turret_global() + direction * MUZZLE_REACH
+	# Same firing path as the player and the enemies (any weapon kind works here)
+	ProjectileSpawner.fire(parent, weapon, turret_global() + direction * MUZZLE_REACH, direction, damage, true)
 	_kick = minf(weapon.recoil * 0.12, 8.0)
 	AudioManager.play_sfx(weapon.sfx_id, -2.0, 1.0, 0.05)
 

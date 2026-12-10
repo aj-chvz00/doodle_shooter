@@ -2,6 +2,9 @@ extends RefCounted
 ## Datos creados en memoria cuando no existen los .tres. GameManager llama a
 ## populate() al arrancar; lo ya cargado desde .tres tiene prioridad.
 ## Para ajustar una arma basta con cambiar su fila en _add_weapons().
+##
+## Weapons are a single data model: enemies and vehicles carry tuned COPIES of
+## registered weapons (see WeaponFactory), never hand-written stubs.
 
 const SPRITE_HEIGHT: float = 20.0
 
@@ -92,6 +95,12 @@ static func _add_weapons(gm: Object) -> void:
 		"spread_degrees": 5.0, "recoil": 40.0, "magazine_size": 100, "reserve_ammo": 200,
 		"reload_time": 4.0, "move_speed_multiplier": 0.8, "muzzle_offset": Vector2(70.0, -7.0),
 		"price": 800, "sfx_id": &"shoot_heavy"})
+	_weapon(gm, &"shotgun", {
+		"display_name": "Shotgun", "slot": primary, "fire_mode": WeaponData.FireMode.SEMI,
+		"damage": 6, "fire_rate": 1.2, "pellets": 7, "spread_degrees": 30.0,
+		"bullet_speed": 900.0, "bullet_lifetime": 0.5, "recoil": 80.0,
+		"magazine_size": 6, "reserve_ammo": 36, "reload_time": 2.0,
+		"muzzle_offset": Vector2(52.0, -6.0), "price": 450, "sfx_id": &"shoot_heavy"})
 	_weapon(gm, &"minigun", {
 		"display_name": "Minigun", "slot": primary, "fire_mode": auto, "windup_time": 0.8,
 		"damage": 6, "fire_rate": 30.0, "bullet_speed": 1100.0, "bullet_lifetime": 1.0,
@@ -140,6 +149,11 @@ static func _weapon(gm: Object, id: StringName, props: Dictionary) -> void:
 	gm.call("register_resource", &"weapon", weapon)
 
 
+## Looks up an already registered weapon (weapons are registered before enemies/vehicles).
+static func _weapon_of(gm: Object, id: StringName) -> WeaponData:
+	return gm.call("get_weapon", id) as WeaponData
+
+
 # ---------------------------------------------------------------- Enemigos
 static func _add_enemies(gm: Object) -> void:
 	var ring: BulletPattern = _pattern({"kind": BulletPattern.Kind.RING, "bullet_count": 10,
@@ -147,32 +161,32 @@ static func _add_enemies(gm: Object) -> void:
 	var spiral: BulletPattern = _pattern({"kind": BulletPattern.Kind.SPIRAL, "bullet_count": 24,
 			"duration": 1.2, "arms": 2, "rotation_step_degrees": 22.0, "bullet_speed": 220.0, "bullet_damage": 1})
 
+	# Common enemies: weapon only (no patterns). The weapon defines how they shoot.
 	_enemy(gm, &"maton", {
 		"display_name": "Matón Básico", "variant": &"maton", "body_color": Color(0.85, 0.35, 0.35),
 		"max_health": 30, "move_speed": 80.0, "detect_range": 520.0, "attack_range": 420.0,
 		"attack_cooldown": 1.4, "telegraph_time": 0.3, "contact_damage": 1, "patrol_range": 180.0,
 		"coin_reward": 3, "score": 100},
-		_patterns([_pattern({"kind": BulletPattern.Kind.AIMED_BURST, "bullet_count": 1,
-			"bullet_speed": 340.0, "bullet_damage": 1, "spread_degrees": 4.0})]),
-		_enemy_weapon(&"beretta", {"muzzle_offset": Vector2(36.0, -5.0)}), _drops(0.15, 0.05))
+		_patterns([]),
+		WeaponFactory.for_enemy(_weapon_of(gm, &"beretta")), _drops(0.15, 0.05))
 
 	_enemy(gm, &"francotirador", {
 		"display_name": "Francotirador", "variant": &"francotirador", "body_color": Color(0.30, 0.50, 0.35),
 		"max_health": 25, "move_speed": 90.0, "detect_range": 950.0, "attack_range": 850.0,
 		"attack_cooldown": 3.0, "telegraph_time": 1.0, "contact_damage": 1, "patrols": false,
 		"approaches": false, "min_distance": 260.0, "coin_reward": 6, "score": 200},
-		_patterns([_pattern({"kind": BulletPattern.Kind.AIMED_BURST, "bullet_count": 1,
-			"bullet_speed": 950.0, "bullet_damage": 2, "bullet_lifetime": 2.5})]),
-		_enemy_weapon(&"fal", {"muzzle_offset": Vector2(60.0, -5.5)}), _drops(0.25, 0.1))
+		_patterns([]),
+		WeaponFactory.for_enemy(_weapon_of(gm, &"fal"), {"fire_mode": WeaponData.FireMode.SEMI,
+			"damage": 2, "bullet_speed": 950.0, "bullet_lifetime": 2.5}), _drops(0.25, 0.1))
 
 	_enemy(gm, &"escopetero", {
 		"display_name": "Escopetero", "variant": &"escopetero", "body_color": Color(0.80, 0.55, 0.25),
 		"max_health": 45, "move_speed": 100.0, "detect_range": 450.0, "attack_range": 300.0,
 		"attack_cooldown": 1.8, "telegraph_time": 0.45, "contact_damage": 1,
 		"coin_reward": 5, "score": 150},
-		_patterns([_pattern({"kind": BulletPattern.Kind.FAN, "bullet_count": 7, "spread_degrees": 55.0,
-			"bullet_speed": 330.0, "bullet_damage": 1, "bullet_lifetime": 0.9})]),
-		_enemy_weapon(&"shotgun", {"muzzle_offset": Vector2(52.0, -6.0)}), _drops(0.2, 0.08))
+		_patterns([]),
+		WeaponFactory.for_enemy(_weapon_of(gm, &"shotgun"), {"spread_degrees": 55.0,
+			"bullet_speed": 330.0, "bullet_lifetime": 0.9}), _drops(0.2, 0.08))
 
 	_enemy(gm, &"pesado", {
 		"display_name": "Pesado", "variant": &"pesado", "body_color": Color(0.45, 0.45, 0.55),
@@ -180,10 +194,10 @@ static func _add_enemies(gm: Object) -> void:
 		"attack_range": 430.0, "attack_cooldown": 2.2, "telegraph_time": 0.5, "recover_time": 0.6,
 		"contact_damage": 1, "resist_bullet": 0.4, "resist_explosion": 1.6,
 		"coin_reward": 10, "score": 300},
-		_patterns([_pattern({"kind": BulletPattern.Kind.AIMED_BURST, "bullet_count": 6,
-			"burst_interval": 0.12, "bullet_speed": 330.0, "bullet_damage": 1, "spread_degrees": 8.0})]),
-		_enemy_weapon(&"m249", {"muzzle_offset": Vector2(70.0, -7.0)}), _drops(0.35, 0.2))
+		_patterns([]),
+		WeaponFactory.for_enemy(_weapon_of(gm, &"m249"), {"spread_degrees": 8.0}), _drops(0.35, 0.2))
 
+	# Mini-boss keeps bullet-hell patterns; its weapon is visual only
 	_enemy(gm, &"mini_jefe", {
 		"display_name": "Capitán Peaje", "variant": &"pesado", "body_color": Color(0.60, 0.35, 0.35),
 		"body_scale": 1.6, "max_health": 350, "move_speed": 40.0, "detect_range": 600.0,
@@ -196,7 +210,7 @@ static func _add_enemies(gm: Object) -> void:
 			_pattern({"kind": BulletPattern.Kind.FAN, "bullet_count": 9, "spread_degrees": 70.0,
 				"bullet_speed": 300.0, "bullet_damage": 1, "bullet_lifetime": 1.6}),
 			ring]),
-		_enemy_weapon(&"m249", {"muzzle_offset": Vector2(70.0, -7.0)}),
+		WeaponFactory.for_enemy(_weapon_of(gm, &"m249")),
 		_drops_list([{"id": &"health", "chance": 1.0}, {"id": &"powerup_shield", "chance": 1.0}]))
 
 	_enemy(gm, &"anton_chigurr", {
@@ -212,10 +226,10 @@ static func _add_enemies(gm: Object) -> void:
 		"attack_cooldown": 2.6, "telegraph_time": 0.8, "contact_damage": 1, "min_distance": 200.0,
 		"resist_bullet": 1.3, "coin_reward": 6, "score": 200},
 		_patterns([]),
-		_enemy_weapon(&"grenade", {"muzzle_offset": Vector2(6.0, 0.0), "damage": 2,
-			"damage_type": DamageTypes.Type.EXPLOSION, "explosion_radius": 95.0, "fuse_time": 1.6,
-			"arc_gravity": 900.0, "projectile_kind": WeaponData.PROJ_GRENADE}), _drops(0.2, 0.1))
+		WeaponFactory.for_enemy(_weapon_of(gm, &"grenade"), {"explosion_radius": 95.0,
+			"fuse_time": 1.6}), _drops(0.2, 0.1))
 
+	# Drone: bullet-hell patterns, no weapon
 	_enemy(gm, &"dron", {
 		"display_name": "Dron", "variant": &"dron", "body_color": Color(0.55, 0.60, 0.72),
 		"max_health": 20, "move_speed": 120.0, "detect_range": 750.0, "attack_range": 520.0,
@@ -236,10 +250,9 @@ static func _add_enemies(gm: Object) -> void:
 		"attack_cooldown": 1.6, "telegraph_time": 0.5, "recover_time": 0.5, "contact_damage": 1,
 		"resist_fire": 0.1, "resist_explosion": 1.8, "coin_reward": 8, "score": 250},
 		_patterns([]),
-		_enemy_weapon(&"flamethrower", {"muzzle_offset": Vector2(58.0, -6.0), "damage": 1,
-			"damage_type": DamageTypes.Type.FIRE, "bullet_speed": 360.0, "bullet_lifetime": 0.5,
-			"spread_degrees": 14.0, "burn_dps": 6.0, "burn_duration": 2.5,
-			"projectile_kind": WeaponData.PROJ_FLAME}), _drops(0.2, 0.15))
+		WeaponFactory.for_enemy(_weapon_of(gm, &"flamethrower"), {"damage": 1, "bullet_speed": 360.0,
+			"bullet_lifetime": 0.5, "spread_degrees": 14.0, "burn_dps": 6.0, "burn_duration": 2.5}),
+		_drops(0.2, 0.15))
 
 
 static func _enemy(gm: Object, id: StringName, props: Dictionary, patterns: Array[Resource],
@@ -252,17 +265,6 @@ static func _enemy(gm: Object, id: StringName, props: Dictionary, patterns: Arra
 	enemy.weapon = weapon
 	enemy.drop_table = drops
 	gm.call("register_resource", &"enemy", enemy)
-
-
-## Arma solo para dibujar/disparar de un enemigo (no se registra para el jugador).
-static func _enemy_weapon(kind: StringName, props: Dictionary) -> WeaponData:
-	var weapon: WeaponData = WeaponData.new()
-	weapon.id = StringName("enemy_" + String(kind))
-	weapon.sprite_kind = kind
-	weapon.sprite_size = Vector2(DoodleShapes.natural_width(kind), SPRITE_HEIGHT)
-	for key: Variant in props:
-		weapon.set(String(key), props[key])
-	return weapon
 
 
 static func _pattern(props: Dictionary) -> BulletPattern:
@@ -325,7 +327,8 @@ static func _powerup(gm: Object, id: StringName, effect_type: int, display_name:
 
 # ---------------------------------------------------------------- Vehículos
 static func _add_vehicles(gm: Object) -> void:
-	var jeep_gun: WeaponData = _enemy_weapon(&"m249", {
+	# Vehicle guns are full-stat copies (player-scale damage), not enemy-scaled
+	var jeep_gun: WeaponData = WeaponFactory.variant(_weapon_of(gm, &"m249"), {
 		"display_name": "Ametralladora montada", "damage": 8, "fire_rate": 12.0, "bullet_speed": 1200.0,
 		"bullet_lifetime": 1.1, "spread_degrees": 3.0, "recoil": 30.0, "sfx_id": &"shoot_smg",
 		"sprite_size": Vector2(54.0, SPRITE_HEIGHT)})
@@ -334,7 +337,7 @@ static func _add_vehicles(gm: Object) -> void:
 		"max_speed": 380.0, "acceleration": 900.0, "friction": 700.0, "jump_velocity": -420.0,
 		"size": Vector2(150.0, 56.0), "aimable_turret": true, "explosion_radius": 140.0,
 		"explosion_damage": 40, "body_color": Color(0.45, 0.60, 0.35)}, jeep_gun)
-	var plane_gun: WeaponData = _enemy_weapon(&"uzi", {
+	var plane_gun: WeaponData = WeaponFactory.variant(_weapon_of(gm, &"uzi"), {
 		"display_name": "Ametralladora frontal", "damage": 6, "fire_rate": 14.0, "bullet_speed": 1100.0,
 		"bullet_lifetime": 1.0, "spread_degrees": 4.0, "recoil": 20.0, "sfx_id": &"shoot_smg"})
 	_vehicle(gm, &"paper_plane", {

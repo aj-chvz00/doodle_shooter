@@ -6,6 +6,10 @@ extends CharacterBody2D
 ## los métodos "virtuales": _draw_accessories, _draw_body, _draw_telegraph,
 ## alert_move, patrol_move, _perform_attack y los hooks on_telegraph_*.
 ## Origen = pies (voladores: centro). Se dibuja mirando a +X y se refleja con `facing`.
+##
+## Attacks: enemies with bullet-hell patterns (drones, mini-bosses) fire their pattern;
+## every other enemy fires its weapon through ProjectileSpawner, the same path the
+## player uses. The weapon's fire mode defines the volley (see _configure_attack_from_weapon).
 
 const GRAVITY: float = 1800.0
 const MAX_FALL_SPEED: float = 1100.0
@@ -40,6 +44,8 @@ const DEATH_PUSH: float = 80.0
 const DROP_HEIGHT: float = 20.0
 const WARNING_COLOR: Color = Color(1.0, 0.15, 0.1)
 const ALERT_COLOR: Color = Color(1.0, 0.85, 0.1)
+const AUTO_VOLLEY_SHOTS: int = 5
+const VOLLEY_TAIL_FACTOR: float = 0.5  # Avoids a float-edge extra shot
 
 var data: EnemyData
 var facing: int = 1
@@ -54,7 +60,7 @@ var pattern_index: int = 0
 var body_size: Vector2 = GROUND_SIZE
 
 # Parámetros que ajustan las variantes
-var attack_channel_time: float = 0.0  # > 0 = ataque sostenido (lanzallamas)
+var attack_channel_time: float = 0.0  # > 0 = ataque sostenido (lanzallamas, ráfagas)
 var attack_tick_interval: float = 0.1
 var attack_sfx: StringName = &"shoot"
 var telegraph_sfx: StringName = &"click"
@@ -93,6 +99,7 @@ func _ready() -> void:
 	body_size = (FLYING_SIZE if data.flying else GROUND_SIZE) * data.body_scale
 	_center = Vector2.ZERO if data.flying else Vector2(0.0, -body_size.y * 0.5)
 	_build_components()
+	_configure_attack_from_weapon()
 	_build_extra()
 	machine.setup(self)
 	material = DoodleDraw.shared_boil_material()
@@ -167,8 +174,25 @@ func _build_extra() -> void:
 	pass
 
 
-## Qué hace el ataque. Por defecto dispara el patrón actual de EnemyData.
+## What one attack does. Enemies with bullet-hell patterns fire their pattern;
+## every other enemy fires its weapon through the shared ProjectileSpawner.
 func _perform_attack() -> void:
+	if data.patterns.is_empty():
+		_fire_weapon()
+	else:
+		_fire_pattern()
+
+
+func _fire_weapon() -> void:
+	var weapon: WeaponData = data.weapon
+	var world: Node = get_parent()
+	if weapon == null or world == null:
+		return
+	ProjectileSpawner.fire(world, weapon, muzzle_position(), aim_direction, weapon.damage, false)
+	AudioManager.play_sfx(attack_sfx, -4.0, 1.0, 0.05)
+
+
+func _fire_pattern() -> void:
 	var pattern: BulletPattern = current_pattern()
 	if pattern == null:
 		return
@@ -176,6 +200,26 @@ func _perform_attack() -> void:
 	runner.fire(pattern, muzzle, muzzle + aim_direction * 100.0, self)
 	pattern_index += 1
 	AudioManager.play_sfx(attack_sfx, -4.0, 1.0, 0.05)
+
+
+## Derives the volley (shots, rhythm, sound) from the weapon's fire mode, so the
+## weapon alone defines how the enemy shoots. Variants may override in _build_extra().
+func _configure_attack_from_weapon() -> void:
+	var weapon: WeaponData = data.weapon
+	if weapon == null or not data.patterns.is_empty():
+		return
+	attack_sfx = weapon.sfx_id
+	var shots: int = 1
+	var interval: float = weapon.shot_interval()
+	match weapon.fire_mode:
+		WeaponData.FireMode.BURST:
+			shots = maxi(weapon.burst_count, 1)
+			interval = weapon.burst_interval
+		WeaponData.FireMode.AUTO, WeaponData.FireMode.CONTINUOUS:
+			shots = AUTO_VOLLEY_SHOTS
+	if shots > 1:
+		attack_tick_interval = interval
+		attack_channel_time = (float(shots) - VOLLEY_TAIL_FACTOR) * interval
 
 
 func on_telegraph_start() -> void:

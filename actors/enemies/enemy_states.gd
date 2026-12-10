@@ -173,6 +173,8 @@ class DeadState extends State:
 		enemy.hurtbox.set_enabled(false)
 		enemy.set_contact_active(false)
 		enemy.drops.drop(enemy.global_position + Vector2(0.0, -BaseEnemy.DROP_HEIGHT))
+		# The carried weapon drops at the feet (pickups hover above their origin)
+		enemy.drops.drop_weapon(enemy.global_position)
 		Events.enemy_killed.emit(enemy.data, enemy.global_position)
 		AudioManager.play_sfx(&"death", -4.0)
 		enemy.velocity = BaseEnemy.DEATH_HOP + Vector2(float(-enemy.facing) * BaseEnemy.DEATH_PUSH, 0.0)

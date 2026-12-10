@@ -11,7 +11,10 @@ signal player_health_changed(current: int, maximum: int)
 signal player_damaged(amount: int)
 signal player_died
 signal touch_aim_changed(direction: Vector2, is_firing: bool)  # Joystick derecho táctil
-signal weapon_changed(weapon: WeaponData, slot: int)
+## `index` is the position of the weapon in the player's inventory (weapon wheel).
+signal weapon_changed(weapon: WeaponData, index: int)
+## The wheel contents changed: `states` is the live Array[WeaponState] inventory.
+signal weapon_inventory_changed(states: Array, current_index: int)
 signal ammo_changed(in_mag: int, reserve: int, infinite: bool)
 signal reload_started(duration: float)
 signal vehicle_entered(vehicle_name: String)

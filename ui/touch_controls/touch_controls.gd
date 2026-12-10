@@ -2,11 +2,11 @@ class_name TouchControls
 extends CanvasLayer
 ## Controles táctiles para Android e iOS (multitáctil): joystick izquierdo flotante
 ## (movimiento; hacia abajo = agacharse), joystick derecho flotante (apuntar y
-## disparar) y botones de salto, dash, recarga, cambio de arma, lanzar e interactuar
-## (subir/bajar de vehículo, recoger). Genera las acciones del Input Map, así que
-## el resto del juego no sabe que existen. Se muestran según la opción "Controles
-## táctiles" (auto = solo móvil). En escritorio con la opción "Siempre" se pueden
-## probar con el ratón.
+## disparar), botones de salto, dash, recarga, lanzar e interactuar y la ruleta de
+## armas (arriba a la derecha): deslizar arriba/abajo sobre ella cambia de arma y un
+## toque pasa a la siguiente. Genera las acciones del Input Map, así que el resto del
+## juego no sabe que existen. Se muestran según la opción "Controles táctiles"
+## (auto = solo móvil). En escritorio con la opción "Siempre" se pueden probar con el ratón.
 
 const LAYER_INDEX: int = 30
 const MARGIN: float = 36.0
@@ -19,8 +19,13 @@ const CROUCH_THRESHOLD: float = 0.65
 const AIM_DEADZONE: float = 0.25
 const FIRE_THRESHOLD: float = 0.45
 const BUTTON_HIT_FACTOR: float = 1.15
+# Weapon wheel zone (matches the wheel drawn by LevelHud in the top-right corner)
+const WHEEL_ZONE_WIDTH: float = 240.0
+const WHEEL_ZONE_TOP: float = 96.0
+const WHEEL_ZONE_HEIGHT: float = 190.0
+const WHEEL_SWIPE_STEP: float = 38.0
 const INK: Color = Color(0.10, 0.12, 0.30)
-const ACTIONS: PackedStringArray = ["move_left", "move_right", "crouch", "jump", "dash", "reload", "swap_weapon", "throw", "interact"]
+const ACTIONS: PackedStringArray = ["move_left", "move_right", "crouch", "jump", "dash", "reload", "throw", "interact"]
 
 
 class Widget extends RefCounted:
@@ -68,10 +73,15 @@ var _widgets: Array = []
 var _move: Widget
 var _aim: Widget
 var _active: bool = false
+var _wheel_zone: Rect2 = Rect2()
+var _wheel_touch: int = -1
+var _wheel_anchor_y: float = 0.0
+var _wheel_swiped: bool = false
 
 
 func _ready() -> void:
 	layer = LAYER_INDEX
+	WeaponHandler.ensure_input_actions()
 	_canvas = TouchCanvas.new()
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,7 +92,6 @@ func _ready() -> void:
 	_make_button(&"dash", "DASH", &"dash")
 	_make_button(&"interact", "E", &"interact")
 	_make_button(&"reload", "R", &"reload")
-	_make_button(&"swap", "ARMA", &"swap_weapon")
 	_make_button(&"throw", "LANZAR", &"throw")
 	_canvas.widgets = _widgets
 	Events.settings_changed.connect(_apply_settings)
@@ -134,12 +143,13 @@ func _layout() -> void:
 	_aim.radius = stick_r
 	_aim.rest_center = Vector2(view.x - margin - stick_r * 1.2, view.y - margin - stick_r * 1.2)
 	_aim.zone = Rect2(view.x * 0.62, view.y * 0.30, view.x * 0.38, view.y * 0.70)
+	_wheel_zone = Rect2(view.x - WHEEL_ZONE_WIDTH, WHEEL_ZONE_TOP, WHEEL_ZONE_WIDTH, WHEEL_ZONE_HEIGHT)
 	var row_low: float = view.y - margin - button_r * 1.1
 	var row_high: float = view.y - margin - button_r * 3.4
 	var positions: Dictionary = {
 		&"jump": Vector2(view.x * 0.40, row_low), &"dash": Vector2(view.x * 0.60, row_low),
-		&"interact": Vector2(view.x * 0.34, row_high), &"reload": Vector2(view.x * 0.45, row_high),
-		&"swap": Vector2(view.x * 0.55, row_high), &"throw": Vector2(view.x * 0.66, row_high),
+		&"interact": Vector2(view.x * 0.38, row_high), &"reload": Vector2(view.x * 0.50, row_high),
+		&"throw": Vector2(view.x * 0.62, row_high),
 	}
 	for item: Variant in _widgets:
 		var widget: Widget = item as Widget
@@ -192,6 +202,12 @@ func _touch_down(index: int, position: Vector2) -> void:
 			Input.action_press(widget.action)
 			_canvas.queue_redraw()
 			return
+	# Then the weapon wheel (swipe up/down to change weapon, tap = next)
+	if _wheel_touch == -1 and _wheel_zone.has_point(position):
+		_wheel_touch = index
+		_wheel_anchor_y = position.y
+		_wheel_swiped = false
+		return
 	for item: Variant in _widgets:
 		var widget: Widget = item as Widget
 		if widget.is_stick and not widget.is_active() and widget.zone.has_point(position):
@@ -203,6 +219,9 @@ func _touch_down(index: int, position: Vector2) -> void:
 
 
 func _touch_move(index: int, position: Vector2) -> void:
+	if index == _wheel_touch:
+		_update_wheel_swipe(position.y)
+		return
 	for item: Variant in _widgets:
 		var widget: Widget = item as Widget
 		if widget.is_stick and widget.touch_index == index:
@@ -212,6 +231,11 @@ func _touch_move(index: int, position: Vector2) -> void:
 
 
 func _touch_up(index: int) -> void:
+	if index == _wheel_touch:
+		if not _wheel_swiped:
+			_trigger_action(WeaponHandler.ACTION_NEXT)  # A plain tap = next weapon
+		_wheel_touch = -1
+		return
 	for item: Variant in _widgets:
 		var widget: Widget = item as Widget
 		if widget.touch_index != index:
@@ -224,6 +248,30 @@ func _touch_up(index: int) -> void:
 		else:
 			Input.action_release(widget.action)
 	_canvas.queue_redraw()
+
+
+## Every WHEEL_SWIPE_STEP pixels of vertical travel moves the wheel one weapon, so a
+## long swipe scrolls through several (swipe up = next, swipe down = previous).
+func _update_wheel_swipe(y: float) -> void:
+	var travelled: float = y - _wheel_anchor_y
+	while absf(travelled) >= WHEEL_SWIPE_STEP:
+		_trigger_action(WeaponHandler.ACTION_NEXT if travelled < 0.0 else WeaponHandler.ACTION_PREVIOUS)
+		var consumed: float = WHEEL_SWIPE_STEP * signf(travelled)
+		_wheel_anchor_y += consumed
+		travelled -= consumed
+		_wheel_swiped = true
+
+
+## Sends a one-shot press of an Input Map action (WeaponHandler listens for it).
+func _trigger_action(action: StringName) -> void:
+	var press: InputEventAction = InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	Input.parse_input_event(press)
+	var release: InputEventAction = InputEventAction.new()
+	release.action = action
+	release.pressed = false
+	Input.parse_input_event(release)
 
 
 func _apply_stick(widget: Widget) -> void:
@@ -258,6 +306,7 @@ func _on_pause_changed(is_paused: bool) -> void:
 func _release_all() -> void:
 	for action_name: String in ACTIONS:
 		Input.action_release(action_name)
+	_wheel_touch = -1
 	if _move == null:
 		return
 	for item: Variant in _widgets:

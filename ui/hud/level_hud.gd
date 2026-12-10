@@ -1,8 +1,8 @@
 class_name LevelHud
 extends CanvasLayer
-## HUD del nivel: corazones, arma y munición, recarga, monedas, powerups con
-## temporizador, medidor de progreso, barra de jefe, vida del vehículo, cartel de
-## inicio y menú de pausa. Todo se actualiza por señales de Events.
+## HUD del nivel: corazones, recarga, monedas, ruleta de armas (arriba a la derecha),
+## powerups con temporizador, medidor de progreso, barra de jefe, vida del vehículo,
+## cartel de inicio y menú de pausa. Todo se actualiza por señales de Events.
 
 const HEART_SPACING: float = 30.0
 const HEART_SIZE: float = 11.0
@@ -11,7 +11,6 @@ const POWERUP_ICON_RADIUS: float = 18.0
 const INTRO_HOLD_TIME: float = 2.2
 const INTRO_FADE_TIME: float = 0.8
 const RELOAD_BAR_SIZE: Vector2 = Vector2(160.0, 8.0)
-const INFINITE_TEXT: String = "INF"
 const MARGIN: float = 16.0
 const DIALOGUE_LINE_TIME: float = 2.6
 const DIALOGUE_WIDTH: float = 640.0
@@ -89,13 +88,12 @@ class BossBar extends Control:
 # --------------------------------------------------------------- Estado
 var _root: Control
 var _hearts: HeartsBar
-var _weapon_label: Label
-var _ammo_label: Label
 var _reload_back: ColorRect
 var _reload_fill: ColorRect
 var _reload_tween: Tween
 var _vehicle_label: Label
 var _coin_label: Label
+var _wheel: WeaponWheel
 var _powerups: PowerupBar
 var _progress: ProgressTrack
 var _boss: BossBar
@@ -122,6 +120,7 @@ func _ready() -> void:
 	_build_pause_menu()
 	Events.player_health_changed.connect(_on_health_changed)
 	Events.weapon_changed.connect(_on_weapon_changed)
+	Events.weapon_inventory_changed.connect(_on_inventory_changed)
 	Events.ammo_changed.connect(_on_ammo_changed)
 	Events.reload_started.connect(_on_reload_started)
 	Events.coin_collected.connect(_on_coin_collected)
@@ -149,10 +148,6 @@ func _build_top_left() -> void:
 	_root.add_child(box)
 	_hearts = HeartsBar.new()
 	box.add_child(_hearts)
-	_weapon_label = UiKit.make_label("", 24)
-	box.add_child(_weapon_label)
-	_ammo_label = UiKit.make_label("", 22, Color(0.1, 0.3, 0.15))
-	box.add_child(_ammo_label)
 	_reload_back = ColorRect.new()
 	_reload_back.custom_minimum_size = RELOAD_BAR_SIZE
 	_reload_back.color = Color(1.0, 1.0, 1.0, 0.8)
@@ -166,6 +161,8 @@ func _build_top_left() -> void:
 	box.add_child(_vehicle_label)
 
 
+## Top-right stack: coins, pause button and the weapon wheel. The touch swipe zone in
+## TouchControls (WHEEL_ZONE_*) assumes the wheel starts right below the pause button.
 func _build_top_right() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -178,6 +175,9 @@ func _build_top_right() -> void:
 	_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(_coin_label)
 	box.add_child(UiKit.make_button("Pausa", _toggle_pause, Vector2(110.0, 44.0)))
+	_wheel = WeaponWheel.new()
+	_wheel.visible = false
+	box.add_child(_wheel)
 
 
 func _build_top_center() -> void:
@@ -296,13 +296,16 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	_hearts.set_values(current, maximum)
 
 
-func _on_weapon_changed(weapon: WeaponData, _slot: int) -> void:
-	_weapon_label.text = weapon.display_name
+func _on_weapon_changed(_weapon: WeaponData, _index: int) -> void:
 	_reload_back.visible = false
 
 
+func _on_inventory_changed(states: Array, current_index: int) -> void:
+	_wheel.set_inventory(states, current_index)
+
+
 func _on_ammo_changed(in_mag: int, reserve: int, infinite: bool) -> void:
-	_ammo_label.text = "%d / %s" % [in_mag, INFINITE_TEXT if infinite else str(reserve)]
+	_wheel.set_current_ammo(in_mag, reserve, infinite)
 
 
 func _on_reload_started(duration: float) -> void:
