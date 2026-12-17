@@ -18,7 +18,6 @@ var _rainbow_time: float = 0.0
 
 
 func _ready() -> void:
-	player.hurtbox.absorbed.connect(_on_shield_absorbed)
 	Events.player_died.connect(clear_all)
 
 
@@ -29,6 +28,11 @@ func _exit_tree() -> void:
 
 
 func apply(data: PowerupData) -> void:
+	if data.effect == PowerupData.Effect.SHIELD:
+		# The shield is a bar, not a timed effect: it refills instantly and is spent by damage.
+		player.shield.restore(int(data.value))
+		AudioManager.play_sfx(&"powerup")
+		return
 	_active[data.id] = {"data": data, "remaining": data.duration}
 	_enable(data)  # Idempotent: picking it up again refreshes values and duration
 	Events.powerup_started.emit(data, data.duration)
@@ -80,19 +84,8 @@ func _expire(id: StringName) -> void:
 	Events.powerup_ended.emit(data)
 
 
-func _on_shield_absorbed(remaining_hits: int) -> void:
-	if remaining_hits > 0:
-		return
-	for key: Variant in _active.keys():
-		var data: PowerupData = (_active[key] as Dictionary)["data"] as PowerupData
-		if data.effect == PowerupData.Effect.SHIELD:
-			_expire(data.id)
-
-
 func _enable(data: PowerupData) -> void:
 	match data.effect:
-		PowerupData.Effect.SHIELD:
-			player.hurtbox.shield_hits = int(data.value)
 		PowerupData.Effect.FIRE_RATE:
 			player.weapons.fire_rate_multiplier = data.value
 		PowerupData.Effect.DAMAGE:
@@ -115,8 +108,6 @@ func _enable(data: PowerupData) -> void:
 
 func _disable(data: PowerupData) -> void:
 	match data.effect:
-		PowerupData.Effect.SHIELD:
-			player.hurtbox.shield_hits = 0
 		PowerupData.Effect.FIRE_RATE:
 			player.weapons.fire_rate_multiplier = 1.0
 		PowerupData.Effect.DAMAGE:

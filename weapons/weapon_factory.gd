@@ -5,14 +5,13 @@ extends RefCounted
 ## tuned copy of the AK-47 resource, never a hand-written stub, and drops the real
 ## AK-47 when it dies (see source_id()).
 ##
-## Enemy copies are scaled so they are fair to dodge and fit the player's health
-## scale (hearts, not HP): slower bullets, same range, damage clamped.
+## Enemy copies keep the weapon's REAL damage (scaled by Balance.ENEMY_WEAPON_DAMAGE_SCALE),
+## so an AK-47 hurts more than a Beretta. Bullets are slower so they are fair to dodge,
+## with the same effective range.
 ## Any field can be overridden: WeaponFactory.for_enemy(ak47, {"fire_rate": 3.0}).
 
 const ENEMY_ID_PREFIX: String = "enemy_"
 const VARIANT_ID_PREFIX: String = "variant_"
-const ENEMY_DAMAGE_DIVISOR: float = 20.0
-const ENEMY_MAX_DAMAGE: int = 2
 const ENEMY_BULLET_SPEED_SCALE: float = 0.35
 const ENEMY_MIN_BULLET_SPEED: float = 240.0
 const ENEMY_MAX_BULLET_SPEED: float = 520.0
@@ -37,7 +36,7 @@ static func for_enemy(base: WeaponData, overrides: Dictionary = {}) -> WeaponDat
 		return null
 	var weapon: WeaponData = base.duplicate() as WeaponData
 	weapon.id = StringName(ENEMY_ID_PREFIX + String(base.id))
-	weapon.damage = clampi(ceili(float(base.damage) / ENEMY_DAMAGE_DIVISOR), 1, ENEMY_MAX_DAMAGE)
+	weapon.damage = maxi(1, roundi(float(base.damage) * Balance.ENEMY_WEAPON_DAMAGE_SCALE))
 	if _scales_with_enemy_speed(base):
 		var speed: float = clampf(base.bullet_speed * ENEMY_BULLET_SPEED_SCALE, ENEMY_MIN_BULLET_SPEED, ENEMY_MAX_BULLET_SPEED)
 		# Keep the same effective range at the lower speed

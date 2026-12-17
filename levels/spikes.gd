@@ -8,7 +8,7 @@ const TICK: float = 0.5
 const TOOTH_WIDTH: float = 20.0
 
 var width: float = 100.0
-var damage: int = 1
+var damage: int = Balance.SPIKE_DAMAGE
 
 
 static func create(world_position: Vector2, spike_width: float = 100.0) -> Spikes:

@@ -18,7 +18,7 @@ extends Resource
 @export var attack_cooldown: float = 1.6
 ## Visual warning time before attacking (telegraph).
 @export var telegraph_time: float = 0.4
-@export var contact_damage: int = 1
+@export var contact_damage: int = Balance.CONTACT_DAMAGE
 @export var flying: bool = false
 ## Pause after attacking before deciding again.
 @export var recover_time: float = 0.4

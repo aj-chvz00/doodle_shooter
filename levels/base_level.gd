@@ -239,7 +239,7 @@ func _on_player_fell() -> void:
 	player.dash_iframe_timer = 0.0
 	if not player.invincible:
 		player.health.invulnerable = false
-		player.health.take_damage(1)
+		player.health.take_damage(Balance.PIT_FALL_DAMAGE)
 	if player.is_dead:
 		return
 	player.global_position = respawn_point

@@ -2,12 +2,10 @@ class_name HurtboxComponent
 extends Area2D
 ## Area that RECEIVES damage. Applies resistances (EnemyData) and delegates to HealthComponent.
 
-## Value returned by receive_hit() when a shield absorbs the hit.
+## Value returned by receive_hit() when the shield absorbs the whole hit.
 const ABSORBED: int = -1
 
 signal hurt(applied: int, hitbox: HitboxComponent)
-## A shield absorbed a hit (`remaining_hits` left).
-signal absorbed(remaining_hits: int)
 ## Continuous burn damage (no associated hitbox).
 signal burned(applied: int)
 
@@ -18,8 +16,8 @@ signal burned(applied: int)
 var enemy_data: EnemyData
 ## Global multiplier (e.g. powerups or external shields).
 var damage_multiplier: float = 1.0
-## Hits absorbed by the paper shield (powerup).
-var shield_hits: int = 0
+## Optional shield bar: absorbs damage before it reaches health (the player).
+var shield: ShieldComponent
 
 var _burn: BurnComponent
 
@@ -35,11 +33,11 @@ func receive_hit(hitbox: HitboxComponent) -> int:
 		return 0
 	if health.invulnerable or health.is_dead:
 		return 0
-	if shield_hits > 0:
-		shield_hits -= 1
-		absorbed.emit(shield_hits)
-		return ABSORBED
 	var amount: int = maxi(1, roundi(float(hitbox.damage) * get_multiplier(hitbox.damage_type)))
+	if shield != null and shield.has_shield():
+		amount = shield.absorb(amount)
+		if amount <= 0:
+			return ABSORBED
 	var applied: int = health.take_damage(amount)
 	if applied > 0:
 		hurt.emit(applied, hitbox)
@@ -69,6 +67,10 @@ func apply_burn(dps: float, duration: float) -> void:
 func receive_burn(amount: int) -> int:
 	if not enabled or health == null:
 		return 0
+	if shield != null and shield.has_shield():
+		amount = shield.absorb(amount)
+		if amount <= 0:
+			return 0
 	var applied: int = health.take_damage(amount)
 	if applied > 0:
 		burned.emit(applied)

@@ -157,58 +157,58 @@ static func _weapon_of(gm: Object, id: StringName) -> WeaponData:
 # ---------------------------------------------------------------- Enemies
 static func _add_enemies(gm: Object) -> void:
 	var ring: BulletPattern = _pattern({"kind": BulletPattern.Kind.RING, "bullet_count": 10,
-			"bullet_speed": 230.0, "bullet_damage": 1})
+			"bullet_speed": 230.0, "bullet_damage": Balance.PATTERN_BULLET_DAMAGE})
 	var spiral: BulletPattern = _pattern({"kind": BulletPattern.Kind.SPIRAL, "bullet_count": 24,
-			"duration": 1.2, "arms": 2, "rotation_step_degrees": 22.0, "bullet_speed": 220.0, "bullet_damage": 1})
+			"duration": 1.2, "arms": 2, "rotation_step_degrees": 22.0, "bullet_speed": 220.0, "bullet_damage": Balance.PATTERN_BULLET_DAMAGE})
 
 	# Common enemies: weapon only (no patterns). The weapon defines how they shoot.
 	_enemy(gm, &"thug", {
 		"display_name": "Basic Thug", "variant": &"thug", "body_color": Color(0.85, 0.35, 0.35),
 		"max_health": 30, "move_speed": 80.0, "detect_range": 520.0, "attack_range": 420.0,
-		"attack_cooldown": 1.4, "telegraph_time": 0.3, "contact_damage": 1, "patrol_range": 180.0,
+		"attack_cooldown": 1.4, "telegraph_time": 0.3, "contact_damage": Balance.CONTACT_DAMAGE, "patrol_range": 180.0,
 		"coin_reward": 3, "score": 100},
 		_patterns([]),
-		WeaponFactory.for_enemy(_weapon_of(gm, &"beretta")), _drops(0.15, 0.05))
+		WeaponFactory.for_enemy(_weapon_of(gm, &"beretta")), _drops(0.15, 0.05, 0.05))
 
 	_enemy(gm, &"sniper", {
 		"display_name": "Sniper", "variant": &"sniper", "body_color": Color(0.30, 0.50, 0.35),
 		"max_health": 25, "move_speed": 90.0, "detect_range": 950.0, "attack_range": 850.0,
-		"attack_cooldown": 3.0, "telegraph_time": 1.0, "contact_damage": 1, "patrols": false,
+		"attack_cooldown": 3.0, "telegraph_time": 1.0, "contact_damage": Balance.CONTACT_DAMAGE, "patrols": false,
 		"approaches": false, "min_distance": 260.0, "coin_reward": 6, "score": 200},
 		_patterns([]),
 		WeaponFactory.for_enemy(_weapon_of(gm, &"fal"), {"fire_mode": WeaponData.FireMode.SEMI,
-			"damage": 2, "bullet_speed": 950.0, "bullet_lifetime": 2.5}), _drops(0.25, 0.1))
+			"damage": 25, "bullet_speed": 950.0, "bullet_lifetime": 2.5}), _drops(0.25, 0.1, 0.12))
 
 	_enemy(gm, &"shotgunner", {
 		"display_name": "Shotgunner", "variant": &"shotgunner", "body_color": Color(0.80, 0.55, 0.25),
 		"max_health": 45, "move_speed": 100.0, "detect_range": 450.0, "attack_range": 300.0,
-		"attack_cooldown": 1.8, "telegraph_time": 0.45, "contact_damage": 1,
+		"attack_cooldown": 1.8, "telegraph_time": 0.45, "contact_damage": Balance.CONTACT_DAMAGE,
 		"coin_reward": 5, "score": 150},
 		_patterns([]),
 		WeaponFactory.for_enemy(_weapon_of(gm, &"shotgun"), {"spread_degrees": 55.0,
-			"bullet_speed": 330.0, "bullet_lifetime": 0.9}), _drops(0.2, 0.08))
+			"bullet_speed": 330.0, "bullet_lifetime": 0.9}), _drops(0.2, 0.08, 0.08))
 
 	_enemy(gm, &"heavy", {
 		"display_name": "Heavy", "variant": &"heavy", "body_color": Color(0.45, 0.45, 0.55),
 		"body_scale": 1.35, "max_health": 160, "move_speed": 50.0, "detect_range": 520.0,
 		"attack_range": 430.0, "attack_cooldown": 2.2, "telegraph_time": 0.5, "recover_time": 0.6,
-		"contact_damage": 1, "resist_bullet": 0.4, "resist_explosion": 1.6,
+		"contact_damage": Balance.CONTACT_DAMAGE, "resist_bullet": 0.4, "resist_explosion": 1.6,
 		"coin_reward": 10, "score": 300},
 		_patterns([]),
-		WeaponFactory.for_enemy(_weapon_of(gm, &"m249"), {"spread_degrees": 8.0}), _drops(0.35, 0.2))
+		WeaponFactory.for_enemy(_weapon_of(gm, &"m249"), {"spread_degrees": 8.0}), _drops(0.35, 0.2, 0.15))
 
 	# Mini-boss keeps bullet-hell patterns; its weapon is visual only
 	_enemy(gm, &"mini_boss", {
 		"display_name": "Captain Toll", "variant": &"heavy", "body_color": Color(0.60, 0.35, 0.35),
 		"body_scale": 1.6, "max_health": 350, "move_speed": 40.0, "detect_range": 600.0,
 		"attack_range": 480.0, "attack_cooldown": 1.8, "telegraph_time": 0.6, "recover_time": 0.6,
-		"contact_damage": 1, "resist_bullet": 0.5, "resist_explosion": 1.4, "patrol_range": 80.0,
+		"contact_damage": Balance.CONTACT_DAMAGE, "resist_bullet": 0.5, "resist_explosion": 1.4, "patrol_range": 80.0,
 		"coin_reward": 40, "score": 800},
 		_patterns([
 			_pattern({"kind": BulletPattern.Kind.AIMED_BURST, "bullet_count": 6, "burst_interval": 0.12,
-				"bullet_speed": 330.0, "bullet_damage": 1, "spread_degrees": 8.0}),
+				"bullet_speed": 330.0, "bullet_damage": Balance.PATTERN_BULLET_DAMAGE, "spread_degrees": 8.0}),
 			_pattern({"kind": BulletPattern.Kind.FAN, "bullet_count": 9, "spread_degrees": 70.0,
-				"bullet_speed": 300.0, "bullet_damage": 1, "bullet_lifetime": 1.6}),
+				"bullet_speed": 300.0, "bullet_damage": Balance.PATTERN_BULLET_DAMAGE, "bullet_lifetime": 1.6}),
 			ring]),
 		WeaponFactory.for_enemy(_weapon_of(gm, &"m249")),
 		_drops_list([{"id": &"health", "chance": 1.0}, {"id": &"powerup_shield", "chance": 1.0}]))
@@ -216,43 +216,43 @@ static func _add_enemies(gm: Object) -> void:
 	_enemy(gm, &"anton_chigurr", {
 		"display_name": "Anton Chigurr", "variant": &"anton_chigurr", "body_color": Color(0.16, 0.16, 0.19),
 		"body_scale": 1.3, "max_health": 500, "move_speed": 90.0, "detect_range": 950.0,
-		"attack_range": 700.0, "contact_damage": 1, "resist_bullet": 0.8, "resist_explosion": 1.2,
+		"attack_range": 700.0, "contact_damage": Balance.CONTACT_DAMAGE, "resist_bullet": 0.8, "resist_explosion": 1.2,
 		"resist_fire": 0.6, "coin_reward": 100, "score": 2000},
 		_patterns([]), null, _drops_list([{"id": &"health", "chance": 1.0}]))
 
 	_enemy(gm, &"grenadier", {
 		"display_name": "Grenadier", "variant": &"grenadier", "body_color": Color(0.50, 0.55, 0.35),
 		"max_health": 28, "move_speed": 60.0, "detect_range": 620.0, "attack_range": 540.0,
-		"attack_cooldown": 2.6, "telegraph_time": 0.8, "contact_damage": 1, "min_distance": 200.0,
+		"attack_cooldown": 2.6, "telegraph_time": 0.8, "contact_damage": Balance.CONTACT_DAMAGE, "min_distance": 200.0,
 		"resist_bullet": 1.3, "coin_reward": 6, "score": 200},
 		_patterns([]),
-		WeaponFactory.for_enemy(_weapon_of(gm, &"grenade"), {"explosion_radius": 95.0,
-			"fuse_time": 1.6}), _drops(0.2, 0.1))
+		WeaponFactory.for_enemy(_weapon_of(gm, &"grenade"), {"damage": 35, "explosion_radius": 95.0,
+			"fuse_time": 1.6}), _drops(0.2, 0.1, 0.1))
 
 	# Drone: bullet-hell patterns, no weapon
 	_enemy(gm, &"drone", {
 		"display_name": "Drone", "variant": &"drone", "body_color": Color(0.55, 0.60, 0.72),
 		"max_health": 20, "move_speed": 120.0, "detect_range": 750.0, "attack_range": 520.0,
-		"attack_cooldown": 2.2, "telegraph_time": 0.5, "contact_damage": 1, "flying": true,
+		"attack_cooldown": 2.2, "telegraph_time": 0.5, "contact_damage": Balance.CONTACT_DAMAGE, "flying": true,
 		"patrol_range": 140.0, "coin_reward": 4, "score": 150},
-		_patterns([ring, spiral]), null, _drops(0.1, 0.05))
+		_patterns([ring, spiral]), null, _drops(0.1, 0.05, 0.1))
 
 	_enemy(gm, &"kamikaze", {
 		"display_name": "Kamikaze", "variant": &"kamikaze", "body_color": Color(0.90, 0.60, 0.20),
 		"body_scale": 0.9, "max_health": 15, "move_speed": 230.0, "detect_range": 650.0,
 		"attack_range": 70.0, "attack_cooldown": 0.2, "telegraph_time": 0.55, "recover_time": 0.2,
 		"contact_damage": 0, "patrols": false, "coin_reward": 2, "score": 120},
-		_patterns([]), null, _drops(0.0, 0.0))
+		_patterns([]), null, _drops(0.0, 0.0, 0.0))
 
 	_enemy(gm, &"pyromaniac", {
 		"display_name": "Pyromaniac", "variant": &"pyromaniac", "body_color": Color(0.90, 0.40, 0.20),
 		"max_health": 70, "move_speed": 70.0, "detect_range": 500.0, "attack_range": 270.0,
-		"attack_cooldown": 1.6, "telegraph_time": 0.5, "recover_time": 0.5, "contact_damage": 1,
+		"attack_cooldown": 1.6, "telegraph_time": 0.5, "recover_time": 0.5, "contact_damage": Balance.CONTACT_DAMAGE,
 		"resist_fire": 0.1, "resist_explosion": 1.8, "coin_reward": 8, "score": 250},
 		_patterns([]),
-		WeaponFactory.for_enemy(_weapon_of(gm, &"flamethrower"), {"damage": 1, "bullet_speed": 360.0,
+		WeaponFactory.for_enemy(_weapon_of(gm, &"flamethrower"), {"damage": 8, "bullet_speed": 360.0,
 			"bullet_lifetime": 0.5, "spread_degrees": 14.0, "burn_dps": 6.0, "burn_duration": 2.5}),
-		_drops(0.2, 0.15))
+		_drops(0.2, 0.15, 0.1))
 
 
 static func _enemy(gm: Object, id: StringName, props: Dictionary, patterns: Array[Resource],
@@ -281,13 +281,15 @@ static func _patterns(list: Array) -> Array[Resource]:
 	return result
 
 
-## Loot table: ammo and health.
-static func _drops(ammo_chance: float, health_chance: float) -> Array[Dictionary]:
+## Loot table: ammo, health and energy (yellow bolt).
+static func _drops(ammo_chance: float, health_chance: float, energy_chance: float = 0.0) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if ammo_chance > 0.0:
 		result.append({"id": &"ammo", "chance": ammo_chance})
 	if health_chance > 0.0:
 		result.append({"id": &"health", "chance": health_chance})
+	if energy_chance > 0.0:
+		result.append({"id": &"energy", "chance": energy_chance})
 	return result
 
 
@@ -300,7 +302,7 @@ static func _add_powerups(gm: Object) -> void:
 		"slow_time": PowerupData.Effect.SLOW_TIME, "invincible": PowerupData.Effect.INVINCIBLE,
 		"double_jump": PowerupData.Effect.DOUBLE_JUMP,
 	}
-	_powerup(gm, &"shield", effect["shield"], "Paper Shield", "Absorbs 2 hits.", 25.0, 2.0, Color(0.4, 0.7, 1.0), &"shield")
+	_powerup(gm, &"shield", effect["shield"], "Paper Shield", "Refills the shield bar.", 1.0, float(Balance.SHIELD_POWERUP_AMOUNT), Color(0.4, 0.7, 1.0), &"shield")
 	_powerup(gm, &"fire_rate", effect["fire_rate"], "Double Fire Rate", "You shoot twice as fast.", 10.0, 2.0, Color(1.0, 0.6, 0.3), &"fire_rate")
 	_powerup(gm, &"damage", effect["damage"], "Double Damage", "Your bullets deal twice the damage.", 10.0, 2.0, Color(0.95, 0.35, 0.35), &"damage")
 	_powerup(gm, &"speed_jump", effect["speed_jump"], "Speed & Super Jump", "Run faster and jump higher.", 12.0, 1.5, Color(1.0, 0.9, 0.3), &"speed")

@@ -28,7 +28,10 @@ const DASH_IFRAMES: float = 0.28
 const DASH_EXIT_SPEED_FACTOR: float = 0.4
 const DASH_INPUT_DEADZONE: float = 0.2
 # --- Damage ---
-const MAX_HEALTH: int = 5
+const MAX_HEALTH: int = Balance.PLAYER_MAX_HEALTH
+const MAX_SHIELD: int = Balance.PLAYER_MAX_SHIELD
+const MAX_ENERGY: int = Balance.PLAYER_MAX_ENERGY
+const DASH_ENERGY_COST: int = Balance.DASH_ENERGY_COST
 const HIT_IFRAMES: float = 1.2
 const REVIVE_IFRAMES: float = 1.5
 const HIT_STUN: float = 0.18
@@ -78,6 +81,8 @@ var air_dash_available: bool = true
 
 # Components and nodes
 var health: HealthComponent
+var shield: ShieldComponent
+var energy: EnergyComponent
 var velocity_component: VelocityComponent
 var hurtbox: HurtboxComponent
 var flash: FlashOnHitComponent
@@ -110,6 +115,8 @@ func _ready() -> void:
 	machine.setup(self)
 	Events.touch_aim_changed.connect(_on_touch_aim_changed)
 	Events.player_health_changed.emit(health.current_health, health.max_health)
+	Events.player_shield_changed.emit(shield.current_shield, shield.max_shield)
+	Events.player_energy_changed.emit(energy.current_energy, energy.max_energy)
 
 
 func _build() -> void:
@@ -128,6 +135,17 @@ func _build() -> void:
 	health.damaged.connect(_on_damaged)
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
+
+	shield = ShieldComponent.new()
+	shield.setup(MAX_SHIELD)
+	add_child(shield)
+	shield.shield_changed.connect(_on_shield_changed)
+	shield.absorbed.connect(_on_shield_absorbed)
+
+	energy = EnergyComponent.new()
+	energy.setup(MAX_ENERGY)
+	add_child(energy)
+	energy.energy_changed.connect(_on_energy_changed)
 
 	velocity_component = VelocityComponent.new()
 	velocity_component.max_speed = RUN_SPEED
@@ -151,7 +169,7 @@ func _build() -> void:
 	hurtbox.add_child(_hurtbox_shape)
 	add_child(hurtbox)
 	hurtbox.hurt.connect(_on_hurt)
-	hurtbox.absorbed.connect(_on_absorbed)
+	hurtbox.shield = shield
 
 	# Drawing (the "boil" material goes on the rig; children inherit it)
 	rig = Node2D.new()
@@ -324,6 +342,8 @@ func try_dash() -> bool:
 		return false
 	if not is_on_floor() and not air_dash_available:
 		return false
+	if not energy.try_spend(DASH_ENERGY_COST):
+		return false
 	var axis: float = Input.get_axis("move_left", "move_right")
 	var direction: float = signf(axis) if absf(axis) > DASH_INPUT_DEADZONE else float(facing)
 	machine.transition_to(&"dash", {"direction": direction})
@@ -375,6 +395,14 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	Events.player_health_changed.emit(current, maximum)
 
 
+func _on_shield_changed(current: int, maximum: int) -> void:
+	Events.player_shield_changed.emit(current, maximum)
+
+
+func _on_energy_changed(current: int, maximum: int) -> void:
+	Events.player_energy_changed.emit(current, maximum)
+
+
 func _on_died() -> void:
 	is_dead = true
 	machine.transition_to(&"dead")
@@ -382,7 +410,7 @@ func _on_died() -> void:
 	Events.player_died.emit()
 
 
-func _on_absorbed(_remaining: int) -> void:
+func _on_shield_absorbed(_amount: int) -> void:
 	iframe_timer = maxf(iframe_timer, SHIELD_IFRAMES)
 	flash.flash(SHIELD_FLASH_COLOR)
 	AudioManager.play_sfx(&"hit", -4.0, 1.5)
@@ -418,6 +446,8 @@ func revive(at_position: Vector2) -> void:
 	velocity = Vector2.ZERO
 	is_dead = false
 	health.setup(MAX_HEALTH)
+	shield.setup(MAX_SHIELD)
+	energy.setup(MAX_ENERGY)
 	rig.rotation = 0.0
 	rig.modulate = Color.WHITE
 	arm.visible = true

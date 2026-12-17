@@ -1,8 +1,8 @@
 class_name HealthPickup
 extends FallingPickup
-## Heart: heals 1 health. Not collected at full health (waits until you need it).
+## Heart: restores health. Not collected at full health (waits until you need it).
 
-const HEAL_AMOUNT: int = 1
+const HEAL_AMOUNT: int = Balance.HEALTH_PICKUP_AMOUNT
 
 
 static func create(world_position: Vector2) -> HealthPickup:

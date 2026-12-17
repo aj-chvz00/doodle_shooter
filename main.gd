@@ -301,21 +301,35 @@ func _run_selftest() -> String:
 		enemy.free()
 	lines.append(_line("Enemies (8 variants created by EnemyFactory)", enemies_ok and GameManager.enemies.size() >= 8))
 
-	# 12) Paper shield: absorbs hits, then lets damage through
+	# 12) Shield bar: absorbs damage first, the overflow reaches health
 	var shield_health: HealthComponent = HealthComponent.new()
 	shield_health.setup(10)
+	var shield_bar: ShieldComponent = ShieldComponent.new()
+	shield_bar.setup(5, 5)
 	var shield_hurtbox: HurtboxComponent = HurtboxComponent.new()
 	shield_hurtbox.health = shield_health
-	shield_hurtbox.shield_hits = 1
+	shield_hurtbox.shield = shield_bar
 	var shield_hitbox: HitboxComponent = HitboxComponent.new()
 	shield_hitbox.damage = 3
 	var first_hit: int = shield_hurtbox.receive_hit(shield_hitbox)
 	var second_hit: int = shield_hurtbox.receive_hit(shield_hitbox)
-	lines.append(_line("Shield (1 hit absorbed, then damage)", first_hit == HurtboxComponent.ABSORBED \
-			and second_hit == 3 and shield_health.current_health == 7))
+	lines.append(_line("Shield bar (3 absorbed, then 2 shield + 1 health)", first_hit == HurtboxComponent.ABSORBED \
+			and second_hit == 1 and shield_bar.current_shield == 0 and shield_health.current_health == 9))
 	shield_hurtbox.free()
 	shield_hitbox.free()
+	shield_bar.free()
 	shield_health.free()
+
+	# 12b) Energy bar: spends, refuses when short, never exceeds the maximum
+	var energy_bar: EnergyComponent = EnergyComponent.new()
+	energy_bar.setup(100)
+	var spent_ok: bool = energy_bar.try_spend(Balance.DASH_ENERGY_COST)
+	energy_bar.current_energy = 10
+	var refused: bool = not energy_bar.try_spend(Balance.DASH_ENERGY_COST) and energy_bar.current_energy == 10
+	energy_bar.restore(1000)
+	lines.append(_line("Energy bar (spend, refuse when short, capped)", spent_ok and refused \
+			and energy_bar.current_energy == 100))
+	energy_bar.free()
 
 	# 13) Powerups (9) and vehicles (2) with their factory
 	var vehicles_ok: bool = true

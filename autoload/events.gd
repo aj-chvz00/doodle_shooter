@@ -8,6 +8,8 @@ signal back_requested  # Android Back button / Back key
 
 # --- Player ---
 signal player_health_changed(current: int, maximum: int)
+signal player_shield_changed(current: int, maximum: int)
+signal player_energy_changed(current: int, maximum: int)
 signal player_damaged(amount: int)
 signal player_died
 signal touch_aim_changed(direction: Vector2, is_firing: bool)  # Touch right joystick

@@ -1,11 +1,16 @@
 class_name LevelHud
 extends CanvasLayer
-## Level HUD: hearts, reload, coins, weapon wheel (top right),
+## Level HUD: health, shield and energy bars, reload, coins, weapon wheel (top right),
 ## timed powerups, progress meter, boss bar, vehicle health,
 ## start banner and pause menu. Everything updates through Events signals.
 
-const HEART_SPACING: float = 30.0
-const HEART_SIZE: float = 11.0
+const BAR_PIXELS_PER_POINT: float = 2.0
+const BAR_HEIGHT: float = 16.0
+const BAR_ICON_WIDTH: float = 32.0
+const BAR_ICON_SIZE: float = 11.0
+const SHIELD_COLOR: Color = Color(0.35, 0.65, 0.95)
+const ENERGY_COLOR: Color = Color(1.0, 0.85, 0.15)
+const HEALTH_COLOR: Color = Color(0.95, 0.25, 0.3)
 const POWERUP_SPACING: float = 50.0
 const POWERUP_ICON_RADIUS: float = 18.0
 const INTRO_HOLD_TIME: float = 2.2
@@ -18,23 +23,45 @@ const DIALOGUE_BOTTOM_OFFSET: float = -90.0
 
 
 # ----------------------------------------------------------- Own controls
-class HeartsBar extends Control:
+class StatBar extends Control:
+	## One stat bar: an icon (heart / shield / bolt) next to a bar whose length
+	## shows the capacity and whose fill shows the current value.
+	var kind: StringName = &"health"
+	var fill_color: Color = Color(1.0, 0.25, 0.3)
 	var current: int = 0
 	var maximum: int = 0
 
 	func set_values(new_current: int, new_maximum: int) -> void:
 		current = new_current
 		maximum = new_maximum
-		custom_minimum_size = Vector2(float(maximum) * LevelHud.HEART_SPACING + 8.0, 34.0)
+		custom_minimum_size = Vector2(LevelHud.BAR_ICON_WIDTH + float(maximum) * LevelHud.BAR_PIXELS_PER_POINT + 8.0,
+				LevelHud.BAR_HEIGHT + 12.0)
 		queue_redraw()
 
 	func _draw() -> void:
-		for i: int in maximum:
-			var center: Vector2 = Vector2(18.0 + float(i) * LevelHud.HEART_SPACING, 17.0)
-			if i < current:
-				DoodleShapes.draw_heart(self, center, LevelHud.HEART_SIZE, Color(1.0, 0.25, 0.3), Color(0.5, 0.05, 0.1), i + 1)
-			else:
-				DoodleShapes.draw_heart(self, center, LevelHud.HEART_SIZE, Color(1.0, 1.0, 1.0, 0.5), Color(0.5, 0.2, 0.25, 0.8), i + 1)
+		var icon_center: Vector2 = Vector2(LevelHud.BAR_ICON_WIDTH * 0.5, size.y * 0.5)
+		match kind:
+			&"health":
+				DoodleShapes.draw_heart(self, icon_center, LevelHud.BAR_ICON_SIZE, Color(1.0, 0.25, 0.3), Color(0.5, 0.05, 0.1), 1)
+			&"shield":
+				_draw_shield_icon(icon_center)
+			&"energy":
+				DoodleShapes.draw_bolt(self, icon_center, LevelHud.BAR_ICON_SIZE, Color(1.0, 0.85, 0.15), Color(0.55, 0.4, 0.0), 3)
+		var bar: Rect2 = Rect2(LevelHud.BAR_ICON_WIDTH, (size.y - LevelHud.BAR_HEIGHT) * 0.5,
+				float(maximum) * LevelHud.BAR_PIXELS_PER_POINT, LevelHud.BAR_HEIGHT)
+		draw_rect(bar, Color(1.0, 1.0, 1.0, 0.8))
+		var ratio: float = clampf(float(current) / maxf(float(maximum), 1.0), 0.0, 1.0)
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), fill_color)
+		draw_rect(bar, UiKit.INK, false, 1.6)
+
+	func _draw_shield_icon(center: Vector2) -> void:
+		var unit: float = LevelHud.BAR_ICON_SIZE / 16.0
+		var points: PackedVector2Array = PackedVector2Array([
+			Vector2(-12.0, -13.0), Vector2(12.0, -13.0), Vector2(12.0, 2.0),
+			Vector2(0.0, 15.0), Vector2(-12.0, 2.0)])
+		for i: int in points.size():
+			points[i] = center + points[i] * unit
+		DoodleDraw.shape(self, points, Color(0.55, 0.8, 1.0), Color(0.1, 0.3, 0.6), 1.8, 0.3, 2)
 
 
 class PowerupBar extends Control:
@@ -87,7 +114,9 @@ class BossBar extends Control:
 
 # --------------------------------------------------------------- State
 var _root: Control
-var _hearts: HeartsBar
+var _health_bar: StatBar
+var _shield_bar: StatBar
+var _energy_bar: StatBar
 var _reload_back: ColorRect
 var _reload_fill: ColorRect
 var _reload_tween: Tween
@@ -119,6 +148,8 @@ func _ready() -> void:
 	_build_dialogue()
 	_build_pause_menu()
 	Events.player_health_changed.connect(_on_health_changed)
+	Events.player_shield_changed.connect(_on_shield_changed)
+	Events.player_energy_changed.connect(_on_energy_changed)
 	Events.weapon_changed.connect(_on_weapon_changed)
 	Events.weapon_inventory_changed.connect(_on_inventory_changed)
 	Events.ammo_changed.connect(_on_ammo_changed)
@@ -139,6 +170,14 @@ func _ready() -> void:
 	Events.back_requested.connect(_toggle_pause)
 
 
+func _make_stat_bar(parent: Control, kind: StringName, color: Color) -> StatBar:
+	var bar: StatBar = StatBar.new()
+	bar.kind = kind
+	bar.fill_color = color
+	parent.add_child(bar)
+	return bar
+
+
 func _build_top_left() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -146,8 +185,9 @@ func _build_top_left() -> void:
 	box.offset_top = MARGIN * 0.5
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(box)
-	_hearts = HeartsBar.new()
-	box.add_child(_hearts)
+	_health_bar = _make_stat_bar(box, &"health", HEALTH_COLOR)
+	_shield_bar = _make_stat_bar(box, &"shield", SHIELD_COLOR)
+	_energy_bar = _make_stat_bar(box, &"energy", ENERGY_COLOR)
 	_reload_back = ColorRect.new()
 	_reload_back.custom_minimum_size = RELOAD_BAR_SIZE
 	_reload_back.color = Color(1.0, 1.0, 1.0, 0.8)
@@ -293,7 +333,15 @@ func _on_pause_changed(is_paused: bool) -> void:
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
-	_hearts.set_values(current, maximum)
+	_health_bar.set_values(current, maximum)
+
+
+func _on_shield_changed(current: int, maximum: int) -> void:
+	_shield_bar.set_values(current, maximum)
+
+
+func _on_energy_changed(current: int, maximum: int) -> void:
+	_energy_bar.set_values(current, maximum)
 
 
 func _on_weapon_changed(_weapon: WeaponData, _index: int) -> void:

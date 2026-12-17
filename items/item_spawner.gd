@@ -1,7 +1,7 @@
 class_name ItemSpawner
 extends RefCounted
 ## Creates the collectible matching an id from DropComponent / a level:
-## "coin", "ammo", "health", "powerup_<id>" (e.g. "powerup_shield") and
+## "coin", "ammo", "health", "energy", "powerup_<id>" (e.g. "powerup_shield") and
 ## "weapon_<id>" (e.g. "weapon_ak47": a dropped weapon, picked up automatically,
 ## it pops up, falls and rests on the floor).
 ## Returns null for an unknown id. Add the result with add_child.call_deferred().
@@ -21,6 +21,8 @@ static func create(item_id: StringName, world_position: Vector2) -> Node2D:
 			return AmmoPickup.create(world_position)
 		&"health":
 			return HealthPickup.create(world_position)
+		&"energy":
+			return EnergyPickup.create(world_position)
 	var text: String = String(item_id)
 	if text.begins_with(POWERUP_PREFIX):
 		return PowerupPickup.create(StringName(text.trim_prefix(POWERUP_PREFIX)), world_position)

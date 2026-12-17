@@ -51,6 +51,8 @@ func _build_level() -> void:
 	add_enemy(&"thug", 5150.0)
 	add_enemy(&"thug", 5300.0)
 	add_item(&"health", 5050.0)
+	add_item(&"energy", 2400.0)
+	add_item(&"energy", 5100.0)
 	add_checkpoint(5450.0)
 
 	# --- Final stretch ---

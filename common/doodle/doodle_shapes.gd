@@ -43,6 +43,17 @@ static func draw_heart(ci: CanvasItem, center: Vector2, size: float, fill: Color
 	DoodleDraw.shape(ci, points, fill, outline, 1.8, 0.3, seed_value)
 
 
+## Hand-drawn lightning bolt (energy symbol), centered on `center`.
+static func draw_bolt(ci: CanvasItem, center: Vector2, size: float, fill: Color, outline: Color, seed_value: int = 1) -> void:
+	var unit: float = size / 16.0
+	var points: PackedVector2Array = PackedVector2Array([
+		Vector2(3.0, -16.0), Vector2(-9.0, 2.0), Vector2(-1.0, 2.0),
+		Vector2(-4.0, 16.0), Vector2(9.0, -4.0), Vector2(1.0, -4.0)])
+	for i: int in points.size():
+		points[i] = center + points[i] * unit
+	DoodleDraw.shape(ci, points, fill, outline, 1.8, 0.3, seed_value)
+
+
 ## Hand-drawn flame: base at `base`, tip pointing up.
 static func draw_flame(ci: CanvasItem, base: Vector2, height: float, width: float, seed_value: int,
 		outer: Color = ORANGE_COLOR, inner: Color = YELLOW_COLOR) -> void:

@@ -4,7 +4,7 @@ extends BaseEnemy
 ## detonating; the explosion is area-based (dodge by backing away or dashing).
 
 const BLAST_RADIUS: float = 100.0
-const BLAST_DAMAGE: int = 2
+const BLAST_DAMAGE: int = 2 * Balance.HEART_HP
 const BLAST_HEIGHT: float = 24.0
 const FLASH_STEPS: float = 10.0
 const FLASH_COLOR: Color = Color(1.0, 0.4, 0.4)

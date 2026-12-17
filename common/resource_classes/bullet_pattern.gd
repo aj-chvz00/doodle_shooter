@@ -12,7 +12,7 @@ enum Kind { AIMED_BURST, FAN, RING, SPIRAL, RAIN, WAVE }
 ## Bullets in the pattern (ring = per ring; spiral = steps).
 @export var bullet_count: int = 1
 @export var bullet_speed: float = 320.0
-@export var bullet_damage: int = 1
+@export var bullet_damage: int = Balance.PATTERN_BULLET_DAMAGE
 @export var bullet_lifetime: float = 4.0
 
 @export_group("Forma")
