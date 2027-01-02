@@ -1,7 +1,7 @@
 class_name PlayerStates
 extends RefCounted
 ## Player states (use the reusable StateMachine from common/state_machine).
-## ground: on floor (idle/run/crouch) | air: jump/fall | dash | dead.
+## ground: on floor (idle/run/crouch) | air: jump/fall/propulsion | dash | dead | vehicle.
 
 const DEAD_FRICTION: float = 600.0
 const DEAD_ROTATION_DEGREES: float = 80.0
@@ -37,9 +37,9 @@ class AirState extends State:
 		player.apply_run(delta)
 		# Variable jump: releasing the button cuts the ascent short
 		if Input.is_action_just_released("jump") and player.velocity.y < 0.0:
-			player.velocity.y *= Player.JUMP_CUT_FACTOR
-		player.try_jump()  # Coyote time / double jump
-		var gravity_scale: float = 1.0 if player.velocity.y < 0.0 else Player.FALL_GRAVITY_SCALE
+			player.velocity.y *= Balance.JUMP_CUT_FACTOR
+		player.try_jump()  # Coyote time / propulsion
+		var gravity_scale: float = 1.0 if player.velocity.y < 0.0 else Balance.FALL_GRAVITY_SCALE
 		player.velocity_component.apply_gravity(player, delta, gravity_scale)
 		player.move_and_slide()
 		player.update_visual()
@@ -54,23 +54,25 @@ class DashState extends State:
 	func enter(_previous: StringName, data: Dictionary = {}) -> void:
 		var player: Player = actor as Player
 		_direction = float(data.get("direction", 1.0))
-		_time_left = Player.DASH_DURATION
-		player.dash_cooldown_timer = Player.DASH_COOLDOWN
-		player.dash_iframe_timer = Player.DASH_IFRAMES
+		_time_left = player.stats.dash_duration()
+		player.dash_cooldown_timer = Balance.DASH_COOLDOWN
+		player.dash_iframe_timer = _time_left + Balance.DASH_IFRAME_TAIL
 		if not player.is_on_floor():
 			player.air_dash_available = false
 		player.set_crouching(false)
-		player.velocity = Vector2(_direction * Player.DASH_SPEED, 0.0)
+		player.velocity = Vector2(_direction * Balance.DASH_SPEED, 0.0)
+		player.begin_dash()
 		AudioManager.play_sfx(&"dash", -4.0)
 
 	func exit() -> void:
 		var player: Player = actor as Player
-		player.velocity.x *= Player.DASH_EXIT_SPEED_FACTOR
+		player.velocity.x *= Balance.DASH_EXIT_SPEED_FACTOR
+		player.end_dash()
 
 	func physics_update(delta: float) -> void:
 		var player: Player = actor as Player
 		_time_left -= delta
-		player.velocity = Vector2(_direction * Player.DASH_SPEED, 0.0)
+		player.velocity = Vector2(_direction * Balance.DASH_SPEED, 0.0)
 		player.move_and_slide()
 		player.update_visual()
 		if _time_left <= 0.0:

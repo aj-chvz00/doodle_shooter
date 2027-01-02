@@ -6,6 +6,10 @@ extends Area2D
 const ABSORBED: int = -1
 
 signal hurt(applied: int, hitbox: HitboxComponent)
+## A hit that was not dodged or ignored: `amount` is the damage before the shield.
+signal hit_received(amount: int, source_kind: StringName)
+## A hit was ignored because its kind is in `dodge_kinds` (the player's dash).
+signal dodged(hitbox: HitboxComponent)
 ## Continuous burn damage (no associated hitbox).
 signal burned(applied: int)
 
@@ -18,6 +22,8 @@ var enemy_data: EnemyData
 var damage_multiplier: float = 1.0
 ## Optional shield bar: absorbs damage before it reaches health (the player).
 var shield: ShieldComponent
+## Damage kinds (DamageSource) ignored right now. The hit passes through without damage.
+var dodge_kinds: Array[StringName] = []
 
 var _burn: BurnComponent
 
@@ -31,9 +37,15 @@ func _ready() -> void:
 func receive_hit(hitbox: HitboxComponent) -> int:
 	if not enabled or health == null or hitbox.damage <= 0:
 		return 0
-	if health.invulnerable or health.is_dead:
+	if health.is_dead:
+		return 0
+	if hitbox.source_kind in dodge_kinds:
+		dodged.emit(hitbox)
+		return 0
+	if health.invulnerable:
 		return 0
 	var amount: int = maxi(1, roundi(float(hitbox.damage) * get_multiplier(hitbox.damage_type)))
+	hit_received.emit(amount, hitbox.source_kind)
 	if shield != null and shield.has_shield():
 		amount = shield.absorb(amount)
 		if amount <= 0:
@@ -65,7 +77,7 @@ func apply_burn(dps: float, duration: float) -> void:
 
 ## Applies an already-multiplied burn tick (called by BurnComponent).
 func receive_burn(amount: int) -> int:
-	if not enabled or health == null:
+	if not enabled or health == null or DamageSource.FIRE in dodge_kinds:
 		return 0
 	if shield != null and shield.has_shield():
 		amount = shield.absorb(amount)

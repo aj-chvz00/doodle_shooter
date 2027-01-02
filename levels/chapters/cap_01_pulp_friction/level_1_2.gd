@@ -47,13 +47,12 @@ func _build_level() -> void:
 	add_coins(1900.0, GROUND_Y - 120.0, 4, 30.0)
 
 	# --- After the first pit ---
-	add_checkpoint(2250.0)
 	add_enemy(&"thug", 2450.0)
 	add_enemy(&"shotgunner", 2700.0)
-	add_platform(2850.0, 470.0, 120.0)
-	add_platform(3000.0, 380.0, 280.0)
-	add_enemy(&"sniper", 3150.0, 380.0)
-	add_coins(3030.0, 380.0, 6)
+	add_platform(2850.0, 520.0, 120.0)
+	add_platform(3000.0, 440.0, 280.0)
+	add_enemy(&"sniper", 3150.0, 440.0)
+	add_coins(3030.0, 440.0, 6)
 	add_powerup(&"damage", 3400.0)
 	add_enemy(&"heavy", 3650.0)
 	add_item(&"ammo", 3800.0)
@@ -62,7 +61,6 @@ func _build_level() -> void:
 	add_sign(4250.0, "Another pit. The highway\ndoes not fix itself.", "Another pit. The highway\ndoes not fix itself.")
 
 	# --- After the second pit ---
-	add_checkpoint(4620.0)
 	add_powerup(&"slow_time", 4800.0)
 	add_enemy(&"grenadier", 5000.0)
 	add_enemy(&"thug", 5200.0)
@@ -75,19 +73,19 @@ func _build_level() -> void:
 	add_sign(5650.0, "Paper plane: fly\nwith A/D, jump = up, S = down.", "Paper plane: fly with\nthe joystick and the jump/crouch buttons.")
 	add_vehicle(&"paper_plane", 5800.0, 520.0)
 	add_powerup(&"speed_jump", 5950.0)
-	add_platform(6150.0, 380.0, 240.0)
-	add_enemy(&"sniper", 6280.0, 380.0)
+	add_platform(6010.0, 520.0, 110.0)
+	add_platform(6150.0, 440.0, 240.0)
+	add_enemy(&"sniper", 6280.0, 440.0)
 	add_enemy(&"grenadier", 6450.0)
-	add_coins(6180.0, 380.0, 5)
-	add_checkpoint(6680.0)
+	add_coins(6180.0, 440.0, 5)
 
 	# --- Optional mini-boss up high ---
 	add_sign(6820.0, "OPTIONAL mini-boss above:\nCaptain Toll. Great loot!", "OPTIONAL mini-boss above:\nCaptain Toll. Great loot!")
-	add_platform(6900.0, 500.0, 160.0)
-	add_platform(7120.0, 420.0, 160.0)
-	add_platform(7340.0, 340.0, 420.0)
-	add_enemy(&"mini_boss", 7560.0, 340.0)
-	add_coins(7380.0, 340.0, 8)
+	add_platform(6900.0, 520.0, 160.0)
+	add_platform(7120.0, 440.0, 160.0)
+	add_platform(7340.0, 360.0, 420.0)
+	add_enemy(&"mini_boss", 7560.0, 360.0)
+	add_coins(7380.0, 360.0, 8)
 	add_powerup(&"magnet", 7000.0, 440.0)
 
 	# --- Final stretch down the road ---
@@ -100,6 +98,5 @@ func _build_level() -> void:
 	add_enemy(&"heavy", 8800.0)
 	add_powerup(&"infinite_ammo", 8650.0)
 	add_enemy(&"pyromaniac", 9000.0)
-	add_checkpoint(9100.0)
 	add_sign(9300.0, "TOLL: fee is one briefcase.\n(Ours glows brighter.)", "TOLL: fee is one briefcase.\n(Ours glows brighter.)")
 	add_goal(9550.0, "TOLL")

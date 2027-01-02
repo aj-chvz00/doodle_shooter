@@ -95,6 +95,7 @@ func _build_components() -> void:
 	if data.contact_damage > 0:
 		contact_hitbox = HitboxComponent.new()
 		contact_hitbox.damage = data.contact_damage
+		contact_hitbox.source_kind = DamageSource.CONTACT
 		contact_hitbox.tick_interval = CONTACT_TICK
 		contact_hitbox.collision_layer = 0
 		contact_hitbox.collision_mask = Layers.PLAYER

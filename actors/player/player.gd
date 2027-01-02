@@ -1,52 +1,21 @@
 class_name Player
 extends CharacterBody2D
-## Player: movement with coyote time and jump buffer, variable jump, double jump
-## (powerup), crouch, dash with i-frames, 360 aiming (mouse / stick / touch),
-## small hitbox, i-frames and knockback. Built in code (no .tscn).
-## The states (ground/air/dash/dead) live in player_states.gd.
+## Player: movement with coyote time and jump buffer, variable jump, propulsion
+## (an energy-costing double jump), crouch, a dash with 5 stages, 360 aiming
+## (mouse / stick / touch), a body-sized hurtbox, i-frames and knockback.
+## Built in code (no .tscn). All tuning numbers live in `Balance`; upgrade levels
+## live in `PlayerStats`. The states (ground/air/dash/dead) live in player_states.gd.
 
 enum AimSource { MOUSE, STICK }
 
-# --- Movement ---
-const RUN_SPEED: float = 330.0
-const RUN_ACCEL: float = 2800.0
-const RUN_FRICTION: float = 2600.0
-const AIR_CONTROL: float = 0.65
-const GRAVITY: float = 1800.0
-const FALL_GRAVITY_SCALE: float = 1.25
-const MAX_FALL_SPEED: float = 1100.0
-const JUMP_VELOCITY: float = -720.0
-const JUMP_CUT_FACTOR: float = 0.45
-const COYOTE_TIME: float = 0.1
-const JUMP_BUFFER_TIME: float = 0.12
-const CROUCH_SPEED_FACTOR: float = 0.4
-# --- Dash ---
-const DASH_SPEED: float = 780.0
-const DASH_DURATION: float = 0.18
-const DASH_COOLDOWN: float = 0.6
-const DASH_IFRAMES: float = 0.28
-const DASH_EXIT_SPEED_FACTOR: float = 0.4
-const DASH_INPUT_DEADZONE: float = 0.2
-# --- Damage ---
-const MAX_HEALTH: int = Balance.PLAYER_MAX_HEALTH
-const MAX_SHIELD: int = Balance.PLAYER_MAX_SHIELD
-const MAX_ENERGY: int = Balance.PLAYER_MAX_ENERGY
-const DASH_ENERGY_COST: int = Balance.DASH_ENERGY_COST
-const HIT_IFRAMES: float = 1.2
-const REVIVE_IFRAMES: float = 1.5
-const HIT_STUN: float = 0.18
-const SHIELD_IFRAMES: float = 0.4
 const SHIELD_FLASH_COLOR: Color = Color(0.4, 0.8, 1.0)
-const KNOCKBACK_X: float = 280.0
-const KNOCKBACK_Y: float = -260.0
 const SHAKE_ON_HIT: float = 6.0
 const SHAKE_TIME: float = 0.2
+const NO_DODGE_KINDS: Array[StringName] = []
+const DASH_HITBOX_SCALE: Vector2 = Vector2(1.3, 1.0)
 # --- Body ---
 const STAND_SIZE: Vector2 = Vector2(24.0, 54.0)
 const CROUCH_SIZE: Vector2 = Vector2(24.0, 32.0)
-const HURTBOX_RADIUS: float = 9.0
-const HURTBOX_STAND_Y: float = -28.0
-const HURTBOX_CROUCH_Y: float = -17.0
 const SHOULDER_STAND: Vector2 = Vector2(0.0, -30.0)
 const SHOULDER_CROUCH: Vector2 = Vector2(0.0, -18.0)
 # --- Aiming ---
@@ -61,8 +30,10 @@ var aim_direction: Vector2 = Vector2.RIGHT
 var crouching: bool = false
 var is_dead: bool = false
 
+## Upgrade levels and derived values. Assign before adding the node to use saved levels.
+var stats: PlayerStats
+
 # Modifiable by powerups/weapons
-var double_jump_enabled: bool = false
 var invincible: bool = false
 var external_speed_multiplier: float = 1.0
 var jump_multiplier: float = 1.0
@@ -99,6 +70,8 @@ var in_vehicle: BaseVehicle
 
 var _body_shape: CollisionShape2D
 var _hurtbox_shape: CollisionShape2D
+var _dash_hitbox: HitboxComponent
+var _dash_shape: CollisionShape2D
 var _touch_aim: Vector2 = Vector2.ZERO
 var _touch_firing: bool = false
 var _aim_source: AimSource = AimSource.MOUSE
@@ -109,7 +82,10 @@ func _ready() -> void:
 	add_to_group("player")
 	collision_layer = Layers.PLAYER
 	collision_mask = Layers.WORLD
+	if stats == null:
+		stats = PlayerStats.new()
 	_build()
+	stats.changed.connect(_apply_stats)
 	apply_skin(_resolve_skin())
 	weapons.equip_loadout()
 	machine.setup(self)
@@ -130,46 +106,60 @@ func _build() -> void:
 
 	# Components
 	health = HealthComponent.new()
-	health.setup(MAX_HEALTH)
+	health.setup(stats.max_health())
 	add_child(health)
 	health.damaged.connect(_on_damaged)
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
 
 	shield = ShieldComponent.new()
-	shield.setup(MAX_SHIELD)
+	shield.setup(Balance.PLAYER_MAX_SHIELD, 0, Balance.SHIELD_OVERCHARGE_EXTRA)
 	add_child(shield)
 	shield.shield_changed.connect(_on_shield_changed)
 	shield.absorbed.connect(_on_shield_absorbed)
 
 	energy = EnergyComponent.new()
-	energy.setup(MAX_ENERGY)
+	energy.setup(stats.max_energy())
 	add_child(energy)
 	energy.energy_changed.connect(_on_energy_changed)
+	_apply_energy_regen()
 
 	velocity_component = VelocityComponent.new()
-	velocity_component.max_speed = RUN_SPEED
-	velocity_component.acceleration = RUN_ACCEL
-	velocity_component.friction = RUN_FRICTION
-	velocity_component.air_control = AIR_CONTROL
-	velocity_component.gravity = GRAVITY
-	velocity_component.max_fall_speed = MAX_FALL_SPEED
+	velocity_component.max_speed = Balance.RUN_SPEED
+	velocity_component.acceleration = Balance.RUN_ACCEL
+	velocity_component.friction = Balance.RUN_FRICTION
+	velocity_component.air_control = Balance.AIR_CONTROL
+	velocity_component.gravity = Balance.GRAVITY
+	velocity_component.max_fall_speed = Balance.MAX_FALL_SPEED
 	add_child(velocity_component)
 
-	# Small hurtbox (the player's real hitbox)
+	# Hurtbox (the player's real hitbox): the size of the body, scaled by Balance.PLAYER_HURTBOX_SCALE
 	hurtbox = HurtboxComponent.new()
 	hurtbox.health = health
 	hurtbox.collision_layer = Layers.PLAYER
 	hurtbox.collision_mask = 0
-	var hurt_shape: CircleShape2D = CircleShape2D.new()
-	hurt_shape.radius = HURTBOX_RADIUS
+	var hurt_shape: RectangleShape2D = RectangleShape2D.new()
 	_hurtbox_shape = CollisionShape2D.new()
 	_hurtbox_shape.shape = hurt_shape
-	_hurtbox_shape.position = Vector2(0.0, HURTBOX_STAND_Y)
 	hurtbox.add_child(_hurtbox_shape)
 	add_child(hurtbox)
 	hurtbox.hurt.connect(_on_hurt)
+	hurtbox.hit_received.connect(_on_hit_received)
+	hurtbox.dodged.connect(_on_dodged)
 	hurtbox.shield = shield
+
+	# Dash hitbox: only active during the damage dash (stage 4+)
+	_dash_hitbox = HitboxComponent.new()
+	_dash_hitbox.damage = Balance.DASH_DAMAGE
+	_dash_hitbox.collision_layer = 0
+	_dash_hitbox.collision_mask = Layers.ENEMY
+	var dash_rect: RectangleShape2D = RectangleShape2D.new()
+	_dash_shape = CollisionShape2D.new()
+	_dash_shape.shape = dash_rect
+	_dash_hitbox.add_child(_dash_shape)
+	add_child(_dash_hitbox)
+	_dash_hitbox.set_active(false)
+	_update_body_shapes()
 
 	# Drawing (the "boil" material goes on the rig; children inherit it)
 	rig = Node2D.new()
@@ -184,7 +174,7 @@ func _build() -> void:
 	rig.add_child(arm)
 	heart = HitHeart.new()
 	heart.use_parent_material = true
-	heart.position = Vector2(0.0, HURTBOX_STAND_Y)
+	heart.position = Vector2(0.0, -STAND_SIZE.y * 0.5)
 	heart.visible = false
 	rig.add_child(heart)
 
@@ -195,7 +185,7 @@ func _build() -> void:
 	shield_visual = ShieldVisual.new()
 	shield_visual.player = self
 	shield_visual.use_parent_material = true
-	shield_visual.position = Vector2(0.0, HURTBOX_STAND_Y)
+	shield_visual.position = Vector2(0.0, -STAND_SIZE.y * 0.5)
 	rig.add_child(shield_visual)
 
 	weapons = WeaponHandler.new()
@@ -237,7 +227,7 @@ func _physics_process(delta: float) -> void:
 
 func _update_timers(delta: float) -> void:
 	if is_on_floor():
-		coyote_timer = COYOTE_TIME
+		coyote_timer = Balance.COYOTE_TIME
 		jumps_used = 0
 		air_dash_available = true
 	else:
@@ -246,14 +236,16 @@ func _update_timers(delta: float) -> void:
 		if coyote_timer <= 0.0 and jumps_used == 0:
 			jumps_used = 1
 	if Input.is_action_just_pressed("jump"):
-		jump_buffer_timer = JUMP_BUFFER_TIME
+		jump_buffer_timer = Balance.JUMP_BUFFER_TIME
 	else:
 		jump_buffer_timer = maxf(0.0, jump_buffer_timer - delta)
 	dash_cooldown_timer = maxf(0.0, dash_cooldown_timer - delta)
 	dash_iframe_timer = maxf(0.0, dash_iframe_timer - delta)
 	iframe_timer = maxf(0.0, iframe_timer - delta)
 	stun_timer = maxf(0.0, stun_timer - delta)
-	health.invulnerable = invincible or iframe_timer > 0.0 or dash_iframe_timer > 0.0
+	health.invulnerable = invincible or iframe_timer > 0.0
+	# The dash does not use `invulnerable`: it dodges by damage kind (stage 1 = bullets only)
+	hurtbox.dodge_kinds = stats.dash_dodged_kinds() if dash_iframe_timer > 0.0 else NO_DODGE_KINDS
 
 
 # ------------------------------------------------------------------ Aiming
@@ -307,12 +299,12 @@ func horizontal_input() -> float:
 func apply_run(delta: float) -> void:
 	if stun_timer > 0.0:
 		return
-	var crouch_factor: float = CROUCH_SPEED_FACTOR if crouching else 1.0
+	var crouch_factor: float = Balance.CROUCH_SPEED_FACTOR if crouching else 1.0
 	velocity_component.speed_multiplier = external_speed_multiplier * weapon_speed_multiplier * crouch_factor
 	velocity_component.move_horizontal(self, horizontal_input(), delta)
 
 
-## Jumps if a jump is buffered and (coyote time or double jump is available).
+## Jumps if a jump is buffered and (coyote time, or propulsion in the air).
 func try_jump() -> bool:
 	if jump_buffer_timer <= 0.0 or stun_timer > 0.0:
 		return false
@@ -320,34 +312,63 @@ func try_jump() -> bool:
 		_do_jump()
 		jumps_used = 1
 		return true
-	if double_jump_enabled and jumps_used < 2:
-		_do_jump()
+	if jumps_used < 2 and _try_propel():
 		jumps_used = 2
 		return true
 	return false
 
 
 func _do_jump() -> void:
-	velocity.y = JUMP_VELOCITY * jump_multiplier
+	velocity.y = stats.jump_velocity() * jump_multiplier
 	coyote_timer = 0.0
 	jump_buffer_timer = 0.0
 	AudioManager.play_sfx(&"jump", -6.0, 1.0, 0.05)
+	Events.player_jumped.emit()
+
+
+## Propulsion: a short, variable boost in the air. Fixed energy cost per use.
+func _try_propel() -> bool:
+	if not stats.propulsion_unlocked():
+		return false
+	jump_buffer_timer = 0.0
+	if not energy.try_spend(stats.propulsion_cost()):
+		return false
+	velocity.y = stats.propulsion_velocity() * jump_multiplier
+	AudioManager.play_sfx(&"jump", -4.0, 1.3, 0.05)
+	Events.player_propelled.emit(stats.propulsion_level)
+	return true
 
 
 ## Starts a dash if the button was pressed and it is available. Returns true if the state changed.
 func try_dash() -> bool:
 	if not Input.is_action_just_pressed("dash"):
 		return false
+	if not stats.dash_unlocked():
+		return false
 	if dash_cooldown_timer > 0.0 or stun_timer > 0.0:
 		return false
 	if not is_on_floor() and not air_dash_available:
 		return false
-	if not energy.try_spend(DASH_ENERGY_COST):
+	if not energy.try_spend(Balance.DASH_ENERGY_COST):
 		return false
 	var axis: float = Input.get_axis("move_left", "move_right")
-	var direction: float = signf(axis) if absf(axis) > DASH_INPUT_DEADZONE else float(facing)
+	var direction: float = signf(axis) if absf(axis) > Balance.DASH_INPUT_DEADZONE else float(facing)
 	machine.transition_to(&"dash", {"direction": direction})
 	return true
+
+
+## Called by the dash state when the dash starts: arms the stage effects.
+func begin_dash() -> void:
+	if stats.dash_deals_damage():
+		_dash_hitbox.burn_dps = Balance.DASH_BURN_DPS if stats.dash_ignites() else 0.0
+		_dash_hitbox.burn_duration = Balance.DASH_BURN_DURATION if stats.dash_ignites() else 0.0
+		_dash_hitbox.set_active(true)
+	Events.dash_used.emit(stats.dash_stage)
+
+
+## Called by the dash state when the dash ends.
+func end_dash() -> void:
+	_dash_hitbox.set_active(false)
 
 
 func can_stand() -> bool:
@@ -360,12 +381,22 @@ func set_crouching(value: bool) -> void:
 	if not value and not can_stand():
 		return  # Low ceiling: stays crouched
 	crouching = value
-	var size: Vector2 = CROUCH_SIZE if crouching else STAND_SIZE
-	(_body_shape.shape as RectangleShape2D).size = size
-	_body_shape.position = Vector2(0.0, -size.y * 0.5)
-	_hurtbox_shape.position = Vector2(0.0, HURTBOX_CROUCH_Y if crouching else HURTBOX_STAND_Y)
-	heart.position = _hurtbox_shape.position
+	_update_body_shapes()
 	arm.position = SHOULDER_CROUCH if crouching else SHOULDER_STAND
+
+
+## Resizes the world body, the hurtbox and the dash hitbox to the current pose.
+func _update_body_shapes() -> void:
+	var size: Vector2 = CROUCH_SIZE if crouching else STAND_SIZE
+	var center: Vector2 = Vector2(0.0, -size.y * 0.5)
+	(_body_shape.shape as RectangleShape2D).size = size
+	_body_shape.position = center
+	(_hurtbox_shape.shape as RectangleShape2D).size = size * Balance.PLAYER_HURTBOX_SCALE
+	_hurtbox_shape.position = center
+	(_dash_shape.shape as RectangleShape2D).size = size * DASH_HITBOX_SCALE
+	_dash_shape.position = center
+	if heart != null:
+		heart.position = center
 
 
 func update_visual() -> void:
@@ -378,17 +409,37 @@ func _on_hurt(_applied: int, hitbox: HitboxComponent) -> void:
 	var dir: float = signf(global_position.x - hitbox.global_position.x)
 	if dir == 0.0:
 		dir = float(-facing)
-	velocity = Vector2(dir * KNOCKBACK_X, KNOCKBACK_Y)
-	stun_timer = HIT_STUN
+	velocity = Vector2(dir * Balance.KNOCKBACK_X, Balance.KNOCKBACK_Y)
+	stun_timer = Balance.HIT_STUN
+
+
+func _on_hit_received(amount: int, source_kind: StringName) -> void:
+	Events.player_hit.emit(amount, source_kind)
+
+
+func _on_dodged(_hitbox: HitboxComponent) -> void:
+	Events.bullet_dodged_with_dash.emit()
 
 
 func _on_damaged(amount: int) -> void:
-	iframe_timer = HIT_IFRAMES
+	iframe_timer = Balance.HIT_IFRAMES
 	flash.flash()
-	flash.start_blink(HIT_IFRAMES)
+	flash.start_blink(Balance.HIT_IFRAMES)
 	AudioManager.play_sfx(&"hurt")
 	Events.player_damaged.emit(amount)
 	Events.camera_shake_requested.emit(SHAKE_ON_HIT, SHAKE_TIME)
+
+
+## Damage that does not come from a hitbox (falling into a pit). Ignores i-frames and the shield.
+## Returns the damage applied (0 while the invincibility powerup is active).
+func take_environment_damage(amount: int, source_kind: StringName) -> int:
+	if invincible or is_dead:
+		return 0
+	iframe_timer = 0.0
+	dash_iframe_timer = 0.0
+	health.invulnerable = false
+	Events.player_hit.emit(amount, source_kind)
+	return health.take_damage(amount)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
@@ -411,7 +462,7 @@ func _on_died() -> void:
 
 
 func _on_shield_absorbed(_amount: int) -> void:
-	iframe_timer = maxf(iframe_timer, SHIELD_IFRAMES)
+	iframe_timer = maxf(iframe_timer, Balance.SHIELD_IFRAMES)
 	flash.flash(SHIELD_FLASH_COLOR)
 	AudioManager.play_sfx(&"hit", -4.0, 1.5)
 
@@ -440,17 +491,57 @@ func set_body_active(active: bool) -> void:
 	rig.visible = active
 
 
-## Respawns at `at_position` with full health and i-frames.
+## Respawns at `at_position` with full health and energy, no shield and blinking invulnerability.
+## Weapons are kept.
 func revive(at_position: Vector2) -> void:
 	global_position = at_position
 	velocity = Vector2.ZERO
 	is_dead = false
-	health.setup(MAX_HEALTH)
-	shield.setup(MAX_SHIELD)
-	energy.setup(MAX_ENERGY)
+	health.setup(stats.max_health())
+	shield.setup(Balance.PLAYER_MAX_SHIELD, 0, Balance.SHIELD_OVERCHARGE_EXTRA)
+	energy.setup(stats.max_energy())
 	rig.rotation = 0.0
 	rig.modulate = Color.WHITE
 	arm.visible = true
-	iframe_timer = REVIVE_IFRAMES
-	flash.start_blink(REVIVE_IFRAMES)
+	jumps_used = 0
+	dash_cooldown_timer = 0.0
+	dash_iframe_timer = 0.0
+	iframe_timer = Balance.RESPAWN_IFRAMES
+	flash.start_blink(Balance.RESPAWN_IFRAMES)
 	machine.transition_to(&"ground")
+
+
+# ------------------------------------------------------------------- Stats API
+## Restores health points (a heart pickup, a powerup).
+func heal(amount: int) -> void:
+	health.heal(amount)
+
+
+## Restores energy points. Returns the points actually added.
+func restore_energy(amount: int) -> int:
+	return energy.restore(amount)
+
+
+## Adds shield in percent. Without `allow_overcharge` the total stays at 100 %.
+## Returns the percent actually added.
+func add_shield_percent(percent: int, allow_overcharge: bool = false) -> int:
+	return shield.add_percent(percent, allow_overcharge)
+
+
+## Double Shield pickup: fills the base layer and the purple layer (200 %).
+func grant_double_shield() -> int:
+	return shield.add_percent(Balance.DOUBLE_SHIELD_PERCENT, true)
+
+
+## Re-reads `stats` (called when a level changes): capacities and energy regeneration.
+func _apply_stats() -> void:
+	if health.max_health != stats.max_health():
+		health.set_max_health(stats.max_health())
+	if energy.max_energy != stats.max_energy():
+		energy.set_max_energy(stats.max_energy())
+	_apply_energy_regen()
+
+
+func _apply_energy_regen() -> void:
+	energy.regen_per_second = Balance.ENERGY_REGEN_PER_SECOND if stats.energy_regen_enabled() else 0.0
+	energy.regen_delay = Balance.ENERGY_REGEN_DELAY

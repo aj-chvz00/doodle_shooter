@@ -11,6 +11,13 @@ const BAR_ICON_SIZE: float = 11.0
 const SHIELD_COLOR: Color = Color(0.35, 0.65, 0.95)
 const ENERGY_COLOR: Color = Color(1.0, 0.85, 0.15)
 const HEALTH_COLOR: Color = Color(0.95, 0.25, 0.3)
+const HEALTH_OK_COLOR: Color = Color(0.35, 0.8, 0.35)
+const HEALTH_WARN_COLOR: Color = Color(0.98, 0.82, 0.2)
+const HEALTH_CRITICAL_FLASH_COLOR: Color = Color(1.0, 0.75, 0.75)
+const SHIELD_OVERCHARGE_COLOR: Color = Color(0.62, 0.3, 0.88)
+const ENERGY_INFINITE_COLOR: Color = Color(1.0, 0.97, 0.6)
+const LIVES_TEXT_WIDTH: float = 64.0
+const LIVES_FONT_SIZE: int = 24
 const POWERUP_SPACING: float = 50.0
 const POWERUP_ICON_RADIUS: float = 18.0
 const INTRO_HOLD_TIME: float = 2.2
@@ -30,13 +37,45 @@ class StatBar extends Control:
 	var fill_color: Color = Color(1.0, 0.25, 0.3)
 	var current: int = 0
 	var maximum: int = 0
+	## Energy bar while the Infinite Energy powerup is active.
+	var infinite: bool = false
 
 	func set_values(new_current: int, new_maximum: int) -> void:
 		current = new_current
 		maximum = new_maximum
 		custom_minimum_size = Vector2(LevelHud.BAR_ICON_WIDTH + float(maximum) * LevelHud.BAR_PIXELS_PER_POINT + 8.0,
 				LevelHud.BAR_HEIGHT + 12.0)
+		# Only the critical health bar and the infinite energy bar animate
+		set_process(_is_critical() or infinite)
 		queue_redraw()
+
+	func set_infinite(value: bool) -> void:
+		infinite = value
+		set_process(_is_critical() or infinite)
+		queue_redraw()
+
+	func _ready() -> void:
+		set_process(false)
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _ratio() -> float:
+		return clampf(float(current) / maxf(float(maximum), 1.0), 0.0, 1.0)
+
+	func _is_critical() -> bool:
+		return kind == &"health" and current > 0 and _ratio() <= Balance.HEALTH_CRITICAL_RATIO
+
+	## Green, then yellow, then red as health drops; flashes while critical.
+	func _health_color() -> Color:
+		var ratio: float = _ratio()
+		if ratio <= Balance.HEALTH_RED_RATIO:
+			if _is_critical() and fmod(float(Time.get_ticks_msec()) / 1000.0 * Balance.HEALTH_CRITICAL_BLINK_HZ, 1.0) < 0.5:
+				return LevelHud.HEALTH_CRITICAL_FLASH_COLOR
+			return LevelHud.HEALTH_COLOR
+		if ratio <= Balance.HEALTH_YELLOW_RATIO:
+			return LevelHud.HEALTH_WARN_COLOR
+		return LevelHud.HEALTH_OK_COLOR
 
 	func _draw() -> void:
 		var icon_center: Vector2 = Vector2(LevelHud.BAR_ICON_WIDTH * 0.5, size.y * 0.5)
@@ -50,8 +89,18 @@ class StatBar extends Control:
 		var bar: Rect2 = Rect2(LevelHud.BAR_ICON_WIDTH, (size.y - LevelHud.BAR_HEIGHT) * 0.5,
 				float(maximum) * LevelHud.BAR_PIXELS_PER_POINT, LevelHud.BAR_HEIGHT)
 		draw_rect(bar, Color(1.0, 1.0, 1.0, 0.8))
-		var ratio: float = clampf(float(current) / maxf(float(maximum), 1.0), 0.0, 1.0)
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), fill_color)
+		var color: Color = fill_color
+		if kind == &"health":
+			color = _health_color()
+		var ratio: float = _ratio()
+		if infinite:
+			color = LevelHud.ENERGY_INFINITE_COLOR if fmod(float(Time.get_ticks_msec()) / 400.0, 1.0) < 0.5 else fill_color
+			ratio = 1.0
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), color)
+		# Extra layer (purple) painted over the base layer: it is spent first, revealing the blue below
+		if current > maximum:
+			var extra: float = clampf(float(current - maximum) / maxf(float(maximum), 1.0), 0.0, 1.0)
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * extra, bar.size.y)), LevelHud.SHIELD_OVERCHARGE_COLOR)
 		draw_rect(bar, UiKit.INK, false, 1.6)
 
 	func _draw_shield_icon(center: Vector2) -> void:
@@ -100,6 +149,21 @@ class ProgressTrack extends Control:
 		DoodleDraw.ellipse(self, Vector2(lerpf(left, right, ratio), y), Vector2(8.0, 8.0), Color(1.0, 0.93, 0.8), UiKit.INK, 2.2, 0.4, 75)
 
 
+class LivesCounter extends Control:
+	## Heart + "x2": extra lives left (x0 = the last life).
+	var lives: int = 0
+
+	func set_lives(value: int) -> void:
+		lives = value
+		queue_redraw()
+
+	func _draw() -> void:
+		var center: Vector2 = Vector2(LevelHud.BAR_ICON_WIDTH * 0.5, size.y * 0.5)
+		DoodleShapes.draw_heart(self, center, LevelHud.BAR_ICON_SIZE, Color(1.0, 0.25, 0.3), Color(0.5, 0.05, 0.1), 4)
+		draw_string(ThemeDB.fallback_font, Vector2(LevelHud.BAR_ICON_WIDTH + 4.0, size.y * 0.5 + float(LevelHud.LIVES_FONT_SIZE) * 0.35),
+				"x%d" % lives, HORIZONTAL_ALIGNMENT_LEFT, LevelHud.LIVES_TEXT_WIDTH, LevelHud.LIVES_FONT_SIZE, UiKit.INK)
+
+
 class BossBar extends Control:
 	var boss_name: String = ""
 	var ratio: float = 1.0
@@ -117,6 +181,7 @@ var _root: Control
 var _health_bar: StatBar
 var _shield_bar: StatBar
 var _energy_bar: StatBar
+var _lives: LivesCounter
 var _reload_back: ColorRect
 var _reload_fill: ColorRect
 var _reload_tween: Tween
@@ -150,6 +215,7 @@ func _ready() -> void:
 	Events.player_health_changed.connect(_on_health_changed)
 	Events.player_shield_changed.connect(_on_shield_changed)
 	Events.player_energy_changed.connect(_on_energy_changed)
+	Events.lives_changed.connect(_on_lives_changed)
 	Events.weapon_changed.connect(_on_weapon_changed)
 	Events.weapon_inventory_changed.connect(_on_inventory_changed)
 	Events.ammo_changed.connect(_on_ammo_changed)
@@ -188,6 +254,10 @@ func _build_top_left() -> void:
 	_health_bar = _make_stat_bar(box, &"health", HEALTH_COLOR)
 	_shield_bar = _make_stat_bar(box, &"shield", SHIELD_COLOR)
 	_energy_bar = _make_stat_bar(box, &"energy", ENERGY_COLOR)
+	_lives = LivesCounter.new()
+	_lives.custom_minimum_size = Vector2(BAR_ICON_WIDTH + LIVES_TEXT_WIDTH, BAR_HEIGHT + 12.0)
+	_lives.set_lives(GameManager.extra_lives)
+	box.add_child(_lives)
 	_reload_back = ColorRect.new()
 	_reload_back.custom_minimum_size = RELOAD_BAR_SIZE
 	_reload_back.color = Color(1.0, 1.0, 1.0, 0.8)
@@ -338,6 +408,11 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _on_shield_changed(current: int, maximum: int) -> void:
 	_shield_bar.set_values(current, maximum)
+	_shield_bar.visible = current > 0  # The shield bar only shows while there is shield
+
+
+func _on_lives_changed(lives: int) -> void:
+	_lives.set_lives(lives)
 
 
 func _on_energy_changed(current: int, maximum: int) -> void:
@@ -371,6 +446,8 @@ func _on_coin_collected(_amount: int) -> void:
 
 
 func _on_powerup_started(data: PowerupData, duration: float) -> void:
+	if data.effect == PowerupData.Effect.INFINITE_ENERGY:
+		_energy_bar.set_infinite(true)
 	_powerups.entries[data.id] = {"kind": data.icon_kind, "color": data.color, "remaining": duration, "duration": duration}
 
 
@@ -382,6 +459,8 @@ func _on_powerup_tick(id: StringName, remaining: float, duration: float) -> void
 
 
 func _on_powerup_ended(data: PowerupData) -> void:
+	if data.effect == PowerupData.Effect.INFINITE_ENERGY:
+		_energy_bar.set_infinite(false)
 	_powerups.entries.erase(data.id)
 	_powerups.queue_redraw()
 

@@ -20,10 +20,10 @@ res://
 ├── common/
 │   ├── layers.gd            bitmasks of the collision layers
 │   ├── camera_rig.gd        camera with smoothing, limits and shake
-│   ├── components/          health, hitbox, hurtbox, velocity, flash_on_hit, drop, burn
+│   ├── components/          health, shield, energy, hitbox, hurtbox, velocity, flash_on_hit, drop, burn
 │   ├── state_machine/       StateMachine + State
 │   ├── resource_classes/    WeaponData, EnemyData, SkinData, PowerupData, VehicleData, LevelData, ChapterData,
-│   │                        BulletPattern, DamageTypes
+│   │                        BulletPattern, DamageTypes, DamageSource, PlayerStats
 │   └── doodle/              doodle_draw, doodle_shapes (weapons, hats, flames), powerup_icons, doodle_platform,
 │                            doodle_parallax, paper_background, shaders (paper, boil)
 ├── data/default_data.gd     default in-memory data (skins, weapons, enemies, powerups, vehicles, chapters)
@@ -36,7 +36,7 @@ res://
 │                            flame_shot, explosion, fire_zone, thrown_projectile)
 ├── items/                   falling_pickup (base), coin, ammo/health pickups, weapon_pickup, powerup_pickup,
 │                            powerup_manager, item_spawner
-├── levels/                  base_level, checkpoint, goal, level_sign, spikes, test_arena, test_dummy,
+├── levels/                  base_level, goal, level_sign, spikes, test_arena, test_dummy,
 │                            chapters/cap_01_pulp_friction/level_1_1 ... level_1_6
 ├── ui/
 │   ├── menus/               ui_kit, menu_screen, main_menu, story_select, options_menu, diagnostics_menu,
@@ -84,7 +84,9 @@ Constants in `common/layers.gd`.
 
 **Combat:** `enemy_killed`, `boss_spawned`, `boss_health_changed`, `boss_phase_changed`, `boss_dialogue`, `boss_defeated`, `drop_requested`, `camera_shake_requested`, `time_scale_requested`
 
-**Level flow:** `level_started`, `level_progress_changed`, `checkpoint_reached`, `level_completed`, `game_over`
+**Level flow:** `level_started`, `level_progress_changed`, `level_completed`, `game_over`
+
+The full, current signal list (with parameters and when each fires) is in `autoload/EVENTS.md`.
 
 **System:** `pause_changed`, `settings_changed`
 
@@ -98,8 +100,19 @@ Constants in `common/layers.gd`.
 
 ## Screen flow
 `main.gd` listens to `Events.screen_requested` and switches between: `main_menu`, `story_select`, `customization`, `options`,
-`diagnostics`, `test_arena`, `level`, `victory`, `game_over`, `retry`, `restart_level`, `next_level`.
-Victory and Game Over are overlays with the tree paused. After dying there is a 1.2 s delay before Game Over.
+`diagnostics`, `test_arena`, `level`, `victory`, `game_over`, `restart_level`, `next_level`.
+Victory and Game Over are overlays with the tree paused. After dying there is a 1.2 s delay (`Balance.RESPAWN_DELAY`): with lives left
+the level respawns the player; without lives Game Over sends the player back to the level selector.
+
+## Player stats, damage sources and lives (session 1)
+- `PlayerStats` (Resource) holds the upgrade levels (health, energy, jump, propulsion, dash stage, reload) and turns them into
+  values from `Balance`. `Player.stats` can be assigned before the node enters the tree; changing a level refreshes the player.
+- Player API: `heal()`, `restore_energy()`, `add_shield_percent(percent, allow_overcharge)`, `grant_double_shield()`.
+- Shield is a two-layer bar in percent: blue up to 100, purple up to 200 (only the Double Shield pickup). Purple is spent first.
+- Every `HitboxComponent` has a `source_kind` (`DamageSource`). The dash sets `hurtbox.dodge_kinds`: stage 1 dodges `bullet`
+  only, stage 2+ dodges everything.
+- Lives live in `GameManager.extra_lives` (x2 at the start of a level). `BaseLevel` keeps a short history of safe ground and
+  respawns the player about `Balance.RESPAWN_DISTANCE_PX` back. A pit fall costs health, not a life.
 
 ## Code conventions
 - **Explicitly typed** GDScript everywhere (the `:=` inference is avoided); named constants instead of magic numbers.

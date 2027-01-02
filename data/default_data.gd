@@ -300,7 +300,7 @@ static func _add_powerups(gm: Object) -> void:
 		"damage": PowerupData.Effect.DAMAGE, "speed_jump": PowerupData.Effect.SPEED_JUMP,
 		"magnet": PowerupData.Effect.MAGNET, "infinite_ammo": PowerupData.Effect.INFINITE_AMMO,
 		"slow_time": PowerupData.Effect.SLOW_TIME, "invincible": PowerupData.Effect.INVINCIBLE,
-		"double_jump": PowerupData.Effect.DOUBLE_JUMP,
+		"infinite_energy": PowerupData.Effect.INFINITE_ENERGY, "double_shield": PowerupData.Effect.DOUBLE_SHIELD,
 	}
 	_powerup(gm, &"shield", effect["shield"], "Paper Shield", "Refills the shield bar.", 1.0, float(Balance.SHIELD_POWERUP_AMOUNT), Color(0.4, 0.7, 1.0), &"shield")
 	_powerup(gm, &"fire_rate", effect["fire_rate"], "Double Fire Rate", "You shoot twice as fast.", 10.0, 2.0, Color(1.0, 0.6, 0.3), &"fire_rate")
@@ -310,7 +310,10 @@ static func _add_powerups(gm: Object) -> void:
 	_powerup(gm, &"infinite_ammo", effect["infinite_ammo"], "Infinite Ammo", "You never spend ammo.", 8.0, 1.0, Color(0.5, 0.85, 0.5), &"infinite")
 	_powerup(gm, &"slow_time", effect["slow_time"], "Slow Time", "Everything slows down: perfect for dodging.", 6.0, 0.45, Color(0.7, 0.6, 1.0), &"slow_time")
 	_powerup(gm, &"invincible", effect["invincible"], "Invincibility", "Nothing can hurt you.", 6.0, 1.0, Color(1.0, 0.85, 0.2), &"star")
-	_powerup(gm, &"double_jump", effect["double_jump"], "Double Jump", "You can jump again in mid-air.", 25.0, 1.0, Color(0.6, 0.9, 0.9), &"double_jump")
+	_powerup(gm, &"infinite_energy", effect["infinite_energy"], TranslationServer.translate(&"POWERUP_INFINITE_ENERGY"),
+			TranslationServer.translate(&"POWERUP_INFINITE_ENERGY_DESC"), 25.0, 1.0, Color(1.0, 0.85, 0.15), &"infinite_energy")
+	_powerup(gm, &"double_shield", effect["double_shield"], TranslationServer.translate(&"POWERUP_DOUBLE_SHIELD"),
+			TranslationServer.translate(&"POWERUP_DOUBLE_SHIELD_DESC"), 1.0, float(Balance.DOUBLE_SHIELD_PERCENT), Color(0.7, 0.4, 0.95), &"shield")
 
 
 static func _powerup(gm: Object, id: StringName, effect_type: int, display_name: String, description: String,

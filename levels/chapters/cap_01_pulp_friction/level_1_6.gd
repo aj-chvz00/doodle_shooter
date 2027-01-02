@@ -16,15 +16,15 @@ func _parallax_style() -> StringName:
 
 
 func _build_level() -> void:
-	respawn_point = Vector2(ARENA_SPAWN_X, GROUND_Y)
+	spawn_point = Vector2(ARENA_SPAWN_X, GROUND_Y)
 	goal_x = BOSS_X  # The progress meter tracks the way to the boss
 	add_ground(0.0, level_data.length_px, Color(0.78, 0.74, 0.68))
 	add_sign(380.0, "BOSS ROOM.\nWhen the coin flips: dodge.", "BOSS ROOM.\nWhen the coin flips: dodge.")
-	add_platform(560.0, 470.0, 220.0)
-	add_platform(1000.0, 390.0, 240.0)
-	add_platform(1440.0, 470.0, 220.0)
+	add_platform(560.0, 520.0, 220.0)
+	add_platform(1000.0, 440.0, 240.0)
+	add_platform(1440.0, 520.0, 220.0)
 	add_powerup(&"shield", 450.0)
-	add_powerup(&"damage", 1000.0, 330.0)
+	add_powerup(&"damage", 1000.0, 380.0)
 	add_item(&"health", 700.0)
 	add_item(&"ammo", 900.0)
 	add_item(&"health", 1300.0)

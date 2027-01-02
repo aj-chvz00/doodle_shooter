@@ -1,7 +1,8 @@
 class_name BaseLevel
 extends Node2D
 ## Base side-scrolling level. Builds: paper background with parallax, limits,
-## player, camera (CameraRig), HUD, checkpoints, goal and progress. Concrete
+## player, camera (CameraRig), HUD, goal and progress. There are no checkpoints:
+## after losing a life the player reappears a few meters back on safe ground. Concrete
 ## levels extend this class and override _build_level() using the add_*
 ## helpers. GameManager stores the stats; this node only assembles the world.
 
@@ -22,18 +23,21 @@ const GROUND_COLOR: Color = Color(0.80, 0.88, 0.74)
 const PLATFORM_COLOR: Color = Color(0.95, 0.85, 0.55)
 const BLOCK_COLOR: Color = Color(0.82, 0.74, 0.66)
 const COIN_HEIGHT: float = 40.0
+const SAFE_PROBE_UP: float = 8.0
+const SAFE_PROBE_DOWN: float = 40.0
 
 var chapter: ChapterData
 var level_data: LevelData
 var player: Player
 var camera: CameraRig
 var hud: LevelHud
-var respawn_point: Vector2 = Vector2(SPAWN_X, GROUND_Y)
+## Where the player starts the level.
+var spawn_point: Vector2 = Vector2(SPAWN_X, GROUND_Y)
 var goal_x: float = 0.0
 
 var _paper: PaperBackground
 var _parallax_layers: Array[DoodleParallax] = []
-var _checkpoint_reached: bool = false
+var _safe_spots: Array[Vector2] = []
 var _progress_timer: float = 0.0
 var _cull_timer: float = 0.0
 
@@ -57,6 +61,7 @@ func _ready() -> void:
 	_build_player()
 	_build_parallax()
 	Events.drop_requested.connect(_on_drop_requested)
+	Events.player_respawn_requested.connect(respawn_player)
 	AudioManager.play_music(level_data.music_id)
 	hud.show_intro(level_data)
 
@@ -81,8 +86,9 @@ func _build_boundaries() -> void:
 
 func _build_player() -> void:
 	player = Player.new()
-	player.position = respawn_point
+	player.position = spawn_point
 	add_child(player)
+	_safe_spots = [spawn_point]
 	camera = CameraRig.new()
 	camera.set_world_limits(0.0, level_data.length_px, CAMERA_LIMIT_TOP, CAMERA_LIMIT_BOTTOM)
 	player.add_child(camera)
@@ -181,12 +187,6 @@ func add_sign(x: float, desktop_text: String, touch_text: String = "") -> void:
 	add_child(LevelSign.create(Vector2(x, GROUND_Y), text))
 
 
-func add_checkpoint(x: float) -> void:
-	var checkpoint: Checkpoint = Checkpoint.create(Vector2(x, GROUND_Y))
-	checkpoint.reached.connect(_on_checkpoint_reached)
-	add_child(checkpoint)
-
-
 func add_goal(x: float, text: String = "GOAL") -> void:
 	goal_x = x
 	var goal: Goal = Goal.create(Vector2(x, GROUND_Y), text)
@@ -214,6 +214,7 @@ func _process(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if player == null or player.is_dead:
 		return
+	_record_safe_spot()
 	for node: Node in get_tree().get_nodes_in_group("vehicles"):
 		var vehicle: BaseVehicle = node as BaseVehicle
 		if vehicle != null and vehicle.global_position.y > GROUND_Y + PIT_KILL_DEPTH:
@@ -235,24 +236,55 @@ func _cull_enemies() -> void:
 func _on_player_fell() -> void:
 	if player.in_vehicle != null:
 		player.in_vehicle.health.take_damage(player.in_vehicle.health.max_health)
-	player.iframe_timer = 0.0
-	player.dash_iframe_timer = 0.0
-	if not player.invincible:
-		player.health.invulnerable = false
-		player.health.take_damage(Balance.PIT_FALL_DAMAGE)
+	# A pit costs health, not a life (unless the health runs out)
+	player.take_environment_damage(Balance.PIT_FALL_DAMAGE, DamageSource.FALL)
 	if player.is_dead:
 		return
-	player.global_position = respawn_point
+	player.global_position = _pick_safe_spot(Balance.PIT_RESPAWN_DISTANCE_PX)
 	player.velocity = Vector2.ZERO
 	player.iframe_timer = FALL_IFRAMES
 	player.flash.start_blink(FALL_IFRAMES)
 	camera.reset_smoothing()
 
 
-func _on_checkpoint_reached(checkpoint: Checkpoint) -> void:
-	respawn_point = checkpoint.global_position + Vector2(0.0, -4.0)
-	_checkpoint_reached = true
-	Events.checkpoint_reached.emit(checkpoint.global_position)
+# ------------------------------------------------------------ Safe ground
+## Remembers solid ground the player has stood on (one sample every few pixels walked).
+func _record_safe_spot() -> void:
+	if player.in_vehicle != null or not player.is_on_floor():
+		return
+	var spot: Vector2 = player.global_position
+	if not _safe_spots.is_empty() and absf(spot.x - _safe_spots.back().x) < Balance.SAFE_SPOT_SPACING_PX:
+		return
+	if not _is_safe_spot(spot):
+		return
+	_safe_spots.append(spot)
+	if _safe_spots.size() > Balance.SAFE_SPOT_HISTORY:
+		_safe_spots.pop_front()
+
+
+## Ground on both sides (not the edge of a pit) and no hazard nearby.
+func _is_safe_spot(spot: Vector2) -> bool:
+	for node: Node in get_tree().get_nodes_in_group("hazards"):
+		var hazard: Node2D = node as Node2D
+		if hazard != null and absf(hazard.global_position.x - spot.x) < Balance.SAFE_SPOT_HAZARD_MARGIN_PX \
+				and absf(hazard.global_position.y - spot.y) < Balance.SAFE_SPOT_HAZARD_MARGIN_PX:
+			return false
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	for side: float in [-1.0, 1.0]:
+		var top: Vector2 = spot + Vector2(side * Balance.SAFE_SPOT_EDGE_MARGIN_PX, -SAFE_PROBE_UP)
+		var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(top, top + Vector2(0.0, SAFE_PROBE_UP + SAFE_PROBE_DOWN), Layers.WORLD)
+		if space.intersect_ray(query).is_empty():
+			return false
+	return true
+
+
+## The most recent safe spot at least `min_distance` px away from the player; the oldest one if none.
+func _pick_safe_spot(min_distance: float) -> Vector2:
+	var from_x: float = player.global_position.x
+	for i: int in range(_safe_spots.size() - 1, -1, -1):
+		if absf(_safe_spots[i].x - from_x) >= min_distance:
+			return _safe_spots[i]
+	return _safe_spots[0] if not _safe_spots.is_empty() else spawn_point
 
 
 func _on_goal_reached() -> void:
@@ -266,13 +298,11 @@ func _on_drop_requested(item_id: StringName, world_position: Vector2) -> void:
 
 
 # ------------------------------------------------------------ Public API
-func has_checkpoint() -> bool:
-	return _checkpoint_reached
-
-
-## Respawns at the last checkpoint (or at the start) after a Game Over.
+## Brings the player back a few meters behind, on safe ground, after losing a life.
 func respawn_player() -> void:
 	for node: Node in get_tree().get_nodes_in_group("enemy_bullets"):
 		node.queue_free()
-	player.revive(respawn_point)
+	var spot: Vector2 = _pick_safe_spot(Balance.RESPAWN_DISTANCE_PX)
+	player.revive(spot)
 	camera.reset_smoothing()
+	Events.player_respawned.emit(spot)

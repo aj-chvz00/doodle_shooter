@@ -19,8 +19,10 @@ static func create(world_position: Vector2, spike_width: float = 100.0) -> Spike
 
 
 func _ready() -> void:
+	add_to_group("hazards")
 	var hitbox: HitboxComponent = HitboxComponent.new()
 	hitbox.damage = damage
+	hitbox.source_kind = DamageSource.OBSTACLE
 	hitbox.tick_interval = TICK
 	hitbox.collision_layer = 0
 	hitbox.collision_mask = Layers.PLAYER

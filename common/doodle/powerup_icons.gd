@@ -50,8 +50,7 @@ static func draw(ci: CanvasItem, kind: StringName, center: Vector2, radius: floa
 				var rad: float = 0.7 if i % 2 == 0 else 0.3
 				star.append(center + Vector2(cos(a), sin(a)) * rad * r)
 			DoodleDraw.shape(ci, star, Color(1.0, 0.9, 0.2), INK, 2.0, 0.3, seed_value + 1)
-		&"double_jump":
-			DoodleDraw.stroke(ci, PackedVector2Array([center + Vector2(-0.4, 0.05) * r, center + Vector2(0.0, -0.35) * r, center + Vector2(0.4, 0.05) * r]), INK, 3.0, false, 0.3, seed_value + 1)
-			DoodleDraw.stroke(ci, PackedVector2Array([center + Vector2(-0.4, 0.5) * r, center + Vector2(0.0, 0.1) * r, center + Vector2(0.4, 0.5) * r]), INK, 3.0, false, 0.3, seed_value + 2)
+		&"infinite_energy":
+			DoodleShapes.draw_bolt(ci, center + Vector2(0.0, 0.05) * r, r * 0.6, Color(1.0, 0.85, 0.15), Color(0.55, 0.4, 0.0), seed_value + 1)
 		_:
 			pass

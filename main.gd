@@ -1,7 +1,7 @@
 extends Node
 ## Game root. Switches between screens by listening to Events.screen_requested:
 ## menus (main_menu, story_select, customization, options, diagnostics) and gameplay
-## (level, victory, game_over, retry, restart_level, next_level, test_arena).
+## (level, victory, game_over, restart_level, next_level, test_arena).
 
 var _menu_layer: CanvasLayer
 var _paper: PaperBackground
@@ -73,9 +73,7 @@ func _on_screen_requested(screen: StringName, payload: Dictionary) -> void:
 		&"victory":
 			_show_overlay(VictoryScreen.create(payload, GameManager.get_next_level(GameManager.current_level)))
 		&"game_over":
-			_show_overlay(GameOverScreen.create(_level != null and _level.has_checkpoint()))
-		&"retry":
-			_retry()
+			_show_overlay(GameOverScreen.create())
 		&"restart_level":
 			GameManager.start_level(GameManager.current_chapter, GameManager.current_level)
 		&"next_level":
@@ -161,13 +159,6 @@ func _open_level(level: LevelData) -> void:
 	_hide_menus()
 	_level = instance
 	add_child(_level)
-
-
-func _retry() -> void:
-	_clear_overlay()
-	GameManager.resume_after_game_over()
-	if _level != null:
-		_level.respawn_player()
 
 
 # ------------------------------------------------------------- Self-test
@@ -331,6 +322,67 @@ func _run_selftest() -> String:
 			and energy_bar.current_energy == 100))
 	energy_bar.free()
 
+	# 12c) Shield layers: normal pickups cap at 100 %, only the double shield reaches 200 %,
+	# damage spends the purple layer first
+	var layered: ShieldComponent = ShieldComponent.new()
+	layered.setup(Balance.PLAYER_MAX_SHIELD, 0, Balance.SHIELD_OVERCHARGE_EXTRA)
+	layered.add_percent(75)
+	var capped: bool = layered.add_percent(75) == 25 and layered.current_shield == 100
+	var no_overcharge: bool = layered.add_percent(50) == 0 and not layered.has_overcharge()
+	layered.add_percent(Balance.DOUBLE_SHIELD_PERCENT, true)
+	var doubled: bool = layered.current_shield == 200 and layered.has_overcharge()
+	layered.absorb(120)
+	var purple_first: bool = layered.current_shield == 80 and not layered.has_overcharge()
+	lines.append(_line("Shield layers (cap 100 %, double = 200 %, purple spent first)", capped and no_overcharge \
+			and doubled and purple_first))
+	layered.free()
+
+	# 12d) PlayerStats: jump height, propulsion, dash stages, regeneration only at the last energy level
+	var stats: PlayerStats = PlayerStats.new()
+	var jump_ok: bool = is_equal_approx(pow(stats.jump_velocity(), 2.0) / (2.0 * Balance.GRAVITY), Balance.JUMP_HEIGHT_BASE_PX)
+	stats.dash_stage = 1
+	var stage_one: bool = DamageSource.BULLET in stats.dash_dodged_kinds() and not (DamageSource.CONTACT in stats.dash_dodged_kinds())
+	stats.dash_stage = 2
+	var stage_two: bool = DamageSource.CONTACT in stats.dash_dodged_kinds() and not stats.dash_deals_damage()
+	stats.dash_stage = 5
+	var stage_five: bool = stats.dash_deals_damage() and stats.dash_ignites()
+	var regen_off: bool = not stats.energy_regen_enabled()
+	stats.energy_level = Balance.ENERGY_MAX_LEVEL
+	var regen_on: bool = stats.energy_regen_enabled() and stats.max_energy() == Balance.PLAYER_MAX_ENERGY + Balance.ENERGY_PER_LEVEL * Balance.ENERGY_MAX_LEVEL
+	lines.append(_line("PlayerStats (jump 100 px, dash stages 1/2/5, regen only at max energy)", jump_ok and stage_one \
+			and stage_two and stage_five and regen_off and regen_on))
+
+	# 12e) Dodge by damage kind: stage-1 dash lets bullets through but not contact; infinite energy spends nothing
+	var dodge_health: HealthComponent = HealthComponent.new()
+	dodge_health.setup(50)
+	var dodge_hurtbox: HurtboxComponent = HurtboxComponent.new()
+	dodge_hurtbox.health = dodge_health
+	dodge_hurtbox.dodge_kinds = Balance.DASH_BASIC_DODGED_KINDS
+	var dodge_hitbox: HitboxComponent = HitboxComponent.new()
+	dodge_hitbox.damage = 5
+	var bullet_ignored: bool = dodge_hurtbox.receive_hit(dodge_hitbox) == 0 and dodge_health.current_health == 50
+	dodge_hitbox.source_kind = DamageSource.CONTACT
+	var contact_hits: bool = dodge_hurtbox.receive_hit(dodge_hitbox) == 5 and dodge_health.current_health == 45
+	var infinite_energy: EnergyComponent = EnergyComponent.new()
+	infinite_energy.setup(10)
+	infinite_energy.infinite = true
+	var free_spend: bool = infinite_energy.try_spend(1000) and infinite_energy.current_energy == 10
+	lines.append(_line("Dash dodge by kind (bullet ignored, contact hits) and infinite energy", bullet_ignored \
+			and contact_hits and free_spend))
+	dodge_hurtbox.free()
+	dodge_hitbox.free()
+	dodge_health.free()
+	infinite_energy.free()
+
+	# 12f) Lives: x2 at the start, capped at x6
+	var lives_before: int = GameManager.extra_lives
+	GameManager.extra_lives = Balance.MAX_EXTRA_LIVES - 1
+	var added_lives: int = GameManager.add_extra_lives(5)
+	var lives_ok: bool = added_lives == 1 and GameManager.extra_lives == Balance.MAX_EXTRA_LIVES \
+			and Balance.STARTING_EXTRA_LIVES == 2
+	GameManager.extra_lives = lives_before
+	lines.append(_line("Lives (x2 start, capped at x6)", lives_ok))
+
 	# 13) Powerups (9) and vehicles (2) with their factory
 	var vehicles_ok: bool = true
 	for vehicle_id: StringName in [&"jeep", &"paper_plane"]:
@@ -362,7 +414,7 @@ func _run_selftest() -> String:
 	var menus_ok: bool = true
 	var menu_nodes: Array[Node] = [MainMenu.new(), StorySelect.new(), OptionsMenu.new(),
 			CustomizationMenu.new(), DiagnosticsMenu.create(""), TouchControls.new(),
-			VictoryScreen.create({}, null), GameOverScreen.create(false), CustomizationPreview.new()]
+			VictoryScreen.create({}, null), GameOverScreen.create(), CustomizationPreview.new()]
 	for menu_node: Node in menu_nodes:
 		menus_ok = menus_ok and menu_node != null
 		menu_node.free()

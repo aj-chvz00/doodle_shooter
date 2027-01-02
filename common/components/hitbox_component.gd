@@ -8,6 +8,8 @@ signal hit_landed(hurtbox: HurtboxComponent, applied: int)
 
 @export var damage: int = 10
 @export var damage_type: DamageTypes.Type = DamageTypes.Type.BULLET
+## Where the hit comes from (see DamageSource). The player's dash dodges by this kind.
+@export var source_kind: StringName = DamageSource.BULLET
 ## If burn_dps > 0, sets the target on fire on impact (damage over time).
 @export var burn_dps: float = 0.0
 @export var burn_duration: float = 0.0

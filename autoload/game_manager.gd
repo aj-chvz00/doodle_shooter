@@ -13,7 +13,6 @@ const DIR_CHAPTERS: String = "res://data/chapters"
 # If .tres files are missing, this (optional) script creates them in memory.
 const DEFAULT_DATA_SCRIPT: String = "res://data/default_data.gd"
 const FAIL_COIN_RATIO: float = 0.5  # Fraction of the run's coins kept on death
-const GAME_OVER_DELAY: float = 1.2  # Time to watch the death animation
 
 var state: GameState = GameState.MENU
 var current_chapter: ChapterData
@@ -32,6 +31,8 @@ var run_time: float = 0.0
 var run_coins: int = 0
 var run_damage_taken: int = 0
 var run_kills: int = 0
+## Extra lives left in this run: x2 at the start of a level, up to Balance.MAX_EXTRA_LIVES.
+var extra_lives: int = Balance.STARTING_EXTRA_LIVES
 
 
 func _ready() -> void:
@@ -163,6 +164,7 @@ func start_level(chapter: ChapterData, level: LevelData) -> void:
 	run_coins = 0
 	run_damage_taken = 0
 	run_kills = 0
+	extra_lives = Balance.STARTING_EXTRA_LIVES
 	state = GameState.PLAYING
 	set_paused(false)
 	Events.level_started.emit(level)
@@ -195,8 +197,7 @@ func fail_level() -> void:
 	if state != GameState.PLAYING:
 		return
 	state = GameState.GAME_OVER
-	# The kept portion is saved and deducted from the run: if the player retries
-	# from a checkpoint and wins, it is not counted twice.
+	# The kept portion is saved and deducted from the run so it is never counted twice.
 	var banked: int = int(floor(float(run_coins) * FAIL_COIN_RATIO))
 	SaveSystem.add_coins(banked)
 	run_coins -= banked
@@ -204,10 +205,13 @@ func fail_level() -> void:
 	Events.screen_requested.emit(&"game_over", {})
 
 
-## Resumes the run after Game Over (retry from checkpoint).
-func resume_after_game_over() -> void:
-	state = GameState.PLAYING
-	get_tree().paused = false
+## Adds extra lives (life drops), capped at Balance.MAX_EXTRA_LIVES. Returns the lives added.
+func add_extra_lives(count: int = 1) -> int:
+	var added: int = clampi(count, 0, Balance.MAX_EXTRA_LIVES - extra_lives)
+	if added > 0:
+		extra_lives += added
+		Events.lives_changed.emit(extra_lives)
+	return added
 
 
 ## Next implemented level of the current chapter (null if none).
@@ -259,8 +263,18 @@ func reset_time_scale() -> void:
 func _on_player_died() -> void:
 	if state != GameState.PLAYING:
 		return
-	await get_tree().create_timer(GAME_OVER_DELAY).timeout
-	fail_level()
+	# Lose a life; the level brings the player back. No lives left: Game Over.
+	var had_life: bool = extra_lives > 0
+	if had_life:
+		extra_lives -= 1
+		Events.lives_changed.emit(extra_lives)
+	Events.life_lost.emit(extra_lives)
+	await get_tree().create_timer(Balance.RESPAWN_DELAY).timeout
+	if had_life:
+		if state == GameState.PLAYING:
+			Events.player_respawn_requested.emit()
+	else:
+		fail_level()
 
 
 func _on_coin_collected(amount: int) -> void:

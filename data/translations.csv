@@ -1,0 +1,6 @@
+key,en
+LEVEL_SELECT,Level select
+POWERUP_INFINITE_ENERGY,Infinite Energy
+POWERUP_INFINITE_ENERGY_DESC,Dash and propulsion cost no energy.
+POWERUP_DOUBLE_SHIELD,Double Shield
+POWERUP_DOUBLE_SHIELD_DESC,Fills the shield to 200 %.

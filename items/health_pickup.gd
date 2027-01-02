@@ -16,7 +16,7 @@ func _can_collect(player_node: Player) -> bool:
 
 
 func _collect(player_node: Player) -> void:
-	player_node.health.heal(HEAL_AMOUNT)
+	player_node.heal(HEAL_AMOUNT)
 	AudioManager.play_sfx(&"pickup", -2.0, 1.3)
 
 

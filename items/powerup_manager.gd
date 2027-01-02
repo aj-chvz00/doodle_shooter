@@ -29,8 +29,13 @@ func _exit_tree() -> void:
 
 func apply(data: PowerupData) -> void:
 	if data.effect == PowerupData.Effect.SHIELD:
-		# The shield is a bar, not a timed effect: it refills instantly and is spent by damage.
-		player.shield.restore(int(data.value))
+		# The shield is a bar, not a timed effect: it refills instantly (in %) and is spent by damage.
+		player.add_shield_percent(int(data.value))
+		AudioManager.play_sfx(&"powerup")
+		return
+	if data.effect == PowerupData.Effect.DOUBLE_SHIELD:
+		# Instant too: fills the base layer and the extra purple layer (200 %).
+		player.grant_double_shield()
 		AudioManager.play_sfx(&"powerup")
 		return
 	_active[data.id] = {"data": data, "remaining": data.duration}
@@ -102,8 +107,8 @@ func _enable(data: PowerupData) -> void:
 			Events.time_scale_requested.emit(data.value)
 		PowerupData.Effect.INVINCIBLE:
 			player.invincible = true
-		PowerupData.Effect.DOUBLE_JUMP:
-			player.double_jump_enabled = true
+		PowerupData.Effect.INFINITE_ENERGY:
+			player.energy.infinite = true
 
 
 func _disable(data: PowerupData) -> void:
@@ -125,5 +130,5 @@ func _disable(data: PowerupData) -> void:
 		PowerupData.Effect.INVINCIBLE:
 			player.invincible = false
 			player.rig.modulate = Color(1.0, 1.0, 1.0, player.rig.modulate.a)
-		PowerupData.Effect.DOUBLE_JUMP:
-			player.double_jump_enabled = false
+		PowerupData.Effect.INFINITE_ENERGY:
+			player.energy.infinite = false

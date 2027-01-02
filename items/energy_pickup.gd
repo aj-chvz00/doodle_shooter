@@ -18,7 +18,7 @@ func _can_collect(player_node: Player) -> bool:
 
 
 func _collect(player_node: Player) -> void:
-	player_node.energy.restore(Balance.ENERGY_PICKUP_AMOUNT)
+	player_node.restore_energy(Balance.ENERGY_PICKUP_AMOUNT)
 	AudioManager.play_sfx(&"pickup", -2.0, 1.6)
 
 

@@ -22,6 +22,21 @@ signal reload_started(duration: float)
 signal vehicle_entered(vehicle_name: String)
 signal vehicle_exited
 signal vehicle_health_changed(current: int, maximum: int)
+## The player took a hit that was not dodged. `amount` is before the shield; `source_kind` is a DamageSource id.
+signal player_hit(amount: int, source_kind: StringName)
+signal player_jumped
+## Propulsion (the energy-costing double jump) was used at this level.
+signal player_propelled(level: int)
+signal dash_used(stage: int)
+## A projectile passed through the player because of the dash.
+signal bullet_dodged_with_dash
+## Extra lives left (x2 at the start of a level, up to x6).
+signal lives_changed(lives: int)
+## A life was lost; `lives_left` is the counter afterwards. Also fires on the final death (then `game_over` follows).
+signal life_lost(lives_left: int)
+## GameManager asks the level to bring the player back after a lost life.
+signal player_respawn_requested
+signal player_respawned(world_position: Vector2)
 
 # --- Economy and powerups ---
 signal coin_collected(amount: int)
@@ -44,7 +59,6 @@ signal time_scale_requested(scale: float)  # Bullet time
 # --- Level flow ---
 signal level_started(level: LevelData)
 signal level_progress_changed(ratio: float)
-signal checkpoint_reached(world_position: Vector2)
 signal level_completed(result: Dictionary)
 signal game_over
 

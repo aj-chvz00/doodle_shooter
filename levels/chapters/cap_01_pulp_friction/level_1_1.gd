@@ -26,16 +26,15 @@ func _build_level() -> void:
 	add_sign(1900.0, "Reload with R, swap\nweapons with Q", "Use the reload and\nswap weapon buttons")
 	add_weapon(&"mp5", 2050.0)
 	add_sign(2000.0, "New weapon!\nWalk over it", "New weapon!\nWalk over it")
-	add_platform(2300.0, 500.0, 180.0)
-	add_platform(2550.0, 400.0, 180.0)
-	add_coins(2330.0, 500.0, 4)
-	add_coins(2580.0, 400.0, 4)
+	add_platform(2300.0, 520.0, 180.0)
+	add_platform(2550.0, 440.0, 180.0)
+	add_coins(2330.0, 520.0, 4)
+	add_coins(2580.0, 440.0, 4)
 
 	# --- Cover and first serious fight ---
 	add_block(Rect2(2950.0, GROUND_Y - 70.0, 110.0, 70.0))
 	add_enemy(&"thug", 3150.0)
 	add_enemy(&"thug", 3300.0)
-	add_checkpoint(3450.0)
 
 	# --- Powerup and dodging ---
 	add_powerup(&"shield", 3650.0)
@@ -45,15 +44,14 @@ func _build_level() -> void:
 	add_coins(3950.0, GROUND_Y, 5)
 
 	# --- Dumpsters ---
-	add_block(Rect2(4500.0, GROUND_Y - 90.0, 140.0, 90.0))
-	add_platform(4800.0, 470.0, 200.0)
-	add_enemy(&"thug", 4900.0, 470.0)
+	add_block(Rect2(4500.0, GROUND_Y - 80.0, 140.0, 80.0))
+	add_platform(4800.0, 520.0, 200.0)
+	add_enemy(&"thug", 4900.0, 520.0)
 	add_enemy(&"thug", 5150.0)
 	add_enemy(&"thug", 5300.0)
 	add_item(&"health", 5050.0)
 	add_item(&"energy", 2400.0)
 	add_item(&"energy", 5100.0)
-	add_checkpoint(5450.0)
 
 	# --- Final stretch ---
 	add_item(&"ammo", 5600.0)

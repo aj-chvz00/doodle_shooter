@@ -43,6 +43,7 @@ func _ready() -> void:
 	var hitbox: HitboxComponent = HitboxComponent.new()
 	hitbox.damage = tick_damage
 	hitbox.damage_type = DamageTypes.Type.FIRE
+	hitbox.source_kind = DamageSource.FIRE
 	hitbox.tick_interval = TICK_INTERVAL
 	hitbox.burn_dps = burn_dps
 	hitbox.burn_duration = burn_duration

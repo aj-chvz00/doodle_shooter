@@ -28,5 +28,9 @@ func _draw() -> void:
 	if player == null or not player.shield.has_shield():
 		return
 	var strength: float = lerpf(MIN_ALPHA, 1.0, player.shield.get_ratio())
-	DoodleDraw.ellipse(self, Vector2.ZERO, Vector2(RADIUS, RADIUS * 1.15), Color(0.5, 0.85, 1.0, 0.18 * strength),
-			Color(0.2, 0.55, 0.9, 0.9 * strength), 2.6, 1.2, 801 + _last_step)
+	var fill: Color = Color(0.5, 0.85, 1.0, 0.18 * strength)
+	var line: Color = Color(0.2, 0.55, 0.9, 0.9 * strength)
+	if player.shield.has_overcharge():
+		fill = Color(0.8, 0.55, 1.0, 0.22 * strength)
+		line = Color(0.55, 0.2, 0.85, 0.9 * strength)
+	DoodleDraw.ellipse(self, Vector2.ZERO, Vector2(RADIUS, RADIUS * 1.15), fill, line, 2.6, 1.2, 801 + _last_step)

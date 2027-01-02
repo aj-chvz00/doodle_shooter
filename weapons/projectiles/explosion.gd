@@ -43,6 +43,7 @@ func _ready() -> void:
 	_hitbox = HitboxComponent.new()
 	_hitbox.damage = damage
 	_hitbox.damage_type = damage_type
+	_hitbox.source_kind = DamageSource.EXPLOSION
 	_hitbox.collision_layer = 0
 	_hitbox.collision_mask = Layers.ENEMY if from_player else Layers.PLAYER
 	var circle: CircleShape2D = CircleShape2D.new()

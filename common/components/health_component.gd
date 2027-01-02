@@ -44,6 +44,14 @@ func take_damage(amount: int) -> int:
 	return applied
 
 
+## Changes the maximum (an upgrade). Growing it also fills the new points; shrinking clamps the current value.
+func set_max_health(new_max: int) -> void:
+	var gain: int = new_max - max_health
+	max_health = new_max
+	current_health = clampi(current_health + maxi(gain, 0), 0, max_health)
+	health_changed.emit(current_health, max_health)
+
+
 func heal(amount: int) -> void:
 	if is_dead or amount <= 0:
 		return

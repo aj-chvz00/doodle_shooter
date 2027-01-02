@@ -23,7 +23,7 @@ const RACK_STEP: float = 110.0
 const SKIN_IDS: PackedStringArray = ["doodle_soldier", "sharp_agent", "pen_cowboy", "notebook_ninja"]
 const RACK_WEAPONS: PackedStringArray = ["beretta", "uzi", "mp5", "ar15", "ak47", "fal", "scar_l",
 		"m249", "minigun", "rocket_launcher", "flamethrower", "grenade", "molotov"]
-const HELP_TEXT: String = "A/D move | SPACE/W jump | S crouch | SHIFT dash | Mouse aim and shoot (left click)\nE pick up weapon | Q swap weapon | R reload | G or right click throw grenade/molotov\n1-4 skins | 5 double jump | 6 jeep | 7 paper plane | E enter/exit vehicle | T respawn enemies | ESC menu\nPowerups: jump up to the badges above the rack\nEnemies at the far right (x > 3400): dodge their bullet patterns with the dash"
+const HELP_TEXT: String = "A/D move | SPACE/W jump | S crouch | SHIFT dash | Mouse aim and shoot (left click)\nE pick up weapon | Q swap weapon | R reload | G or right click throw grenade/molotov\n1-4 skins | 5 propulsion level | 8 dash stage | 9 jump level | 0 energy level (max = regen) | 6 jeep | 7 paper plane | E enter/exit vehicle | T respawn enemies | ESC menu\nPowerups: jump up to the badges above the rack\nEnemies at the far right (x > 3400): dodge their bullet patterns with the dash"
 const ENEMY_SPAWNS: Array[Dictionary] = [
 	{"id": &"thug", "x": 3450.0, "y": 600.0},
 	{"id": &"shotgunner", "x": 3700.0, "y": 600.0},
@@ -36,7 +36,7 @@ const ENEMY_SPAWNS: Array[Dictionary] = [
 	{"id": &"pyromaniac", "x": 5250.0, "y": 600.0},
 ]
 const POWERUP_IDS: PackedStringArray = ["shield", "fire_rate", "damage", "speed_jump", "magnet",
-		"infinite_ammo", "slow_time", "invincible", "double_jump"]
+		"infinite_ammo", "slow_time", "invincible", "infinite_energy", "double_shield"]
 const POWERUP_START_X: float = 300.0
 const POWERUP_STEP: float = 100.0
 const POWERUP_HEIGHT: float = 95.0
@@ -74,7 +74,6 @@ var _weapon_name: String = NO_WEAPON_TEXT
 var _ammo_text: String = ""
 var _reload_text: String = ""
 var _reload_token: int = 0
-var _double_jump: bool = false
 var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
 var _shake_duration: float = 0.0
@@ -177,6 +176,7 @@ func _respawn_enemies() -> void:
 func _add_spikes(base: Vector2, width: float) -> void:
 	var hitbox: HitboxComponent = HitboxComponent.new()
 	hitbox.damage = SPIKE_DAMAGE
+	hitbox.source_kind = DamageSource.OBSTACLE
 	hitbox.tick_interval = SPIKE_TICK
 	hitbox.collision_layer = 0
 	hitbox.collision_mask = Layers.PLAYER
@@ -312,7 +312,12 @@ func _on_coin_collected(amount: int) -> void:
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
-	_health_label.text = "HEALTH: %d / %d" % [current, maximum]
+	_health_label.text = "HEALTH: %d / %d   |   Jump L%d  Propulsion L%d  Dash S%d  Energy L%d" % [current, maximum,
+			player.stats.jump_level, player.stats.propulsion_level, player.stats.dash_stage, player.stats.energy_level]
+
+
+func _refresh_health_label() -> void:
+	_on_health_changed(player.health.current_health, player.health.max_health)
 
 
 func _on_weapon_changed(weapon: WeaponData, _slot: int) -> void:
@@ -364,8 +369,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if skin != null:
 			player.apply_skin(skin)
 	elif key_event.keycode == KEY_5:
-		_double_jump = not _double_jump
-		player.double_jump_enabled = _double_jump
+		player.stats.propulsion_level = (player.stats.propulsion_level + 1) % (Balance.PROPULSION_MAX_LEVEL + 1)
+		_refresh_health_label()
+	elif key_event.keycode == KEY_8:
+		player.stats.dash_stage = (player.stats.dash_stage + 1) % Balance.DASH_DURATION.size()
+		_refresh_health_label()
+	elif key_event.keycode == KEY_9:
+		player.stats.jump_level = (player.stats.jump_level + 1) % (Balance.JUMP_MAX_LEVEL + 1)
+		_refresh_health_label()
+	elif key_event.keycode == KEY_0:
+		player.stats.energy_level = (player.stats.energy_level + 1) % (Balance.ENERGY_MAX_LEVEL + 1)
+		_refresh_health_label()
 	elif key_event.keycode == KEY_T:
 		_respawn_enemies()
 	elif key_event.keycode == KEY_6:

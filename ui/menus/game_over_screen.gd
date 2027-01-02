@@ -1,6 +1,7 @@
 class_name GameOverScreen
 extends CanvasLayer
-## Game Over screen: retry from the last checkpoint, restart or quit.
+## Game Over screen (no lives left): back to the level selector or the main menu.
+## Starting the level again restores the lives counter to x2.
 
 const TAUNTS: PackedStringArray = [
 	"The briefcase still glows. You, less so.",
@@ -9,13 +10,8 @@ const TAUNTS: PackedStringArray = [
 	"Smudge it out and start over.",
 ]
 
-var _has_checkpoint: bool = false
-
-
-static func create(has_checkpoint: bool) -> GameOverScreen:
-	var screen: GameOverScreen = GameOverScreen.new()
-	screen._has_checkpoint = has_checkpoint
-	return screen
+static func create() -> GameOverScreen:
+	return GameOverScreen.new()
 
 
 func _ready() -> void:
@@ -44,7 +40,5 @@ func _ready() -> void:
 	coins.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(coins)
 
-	var retry_text: String = "Retry from checkpoint" if _has_checkpoint else "Retry from start"
-	box.add_child(UiKit.make_button(retry_text, func() -> void: Events.screen_requested.emit(&"retry", {})))
-	box.add_child(UiKit.make_button("Restart level", func() -> void: Events.screen_requested.emit(&"restart_level", {})))
+	box.add_child(UiKit.make_button(tr("LEVEL_SELECT"), func() -> void: Events.screen_requested.emit(&"story_select", {})))
 	box.add_child(UiKit.make_button("Main menu", func() -> void: GameManager.return_to_menu()))

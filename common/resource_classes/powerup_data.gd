@@ -4,7 +4,7 @@ extends Resource
 
 enum Effect {
 	SHIELD, FIRE_RATE, DAMAGE, SPEED_JUMP, MAGNET,
-	INFINITE_AMMO, SLOW_TIME, INVINCIBLE, DOUBLE_JUMP,
+	INFINITE_AMMO, SLOW_TIME, INVINCIBLE, INFINITE_ENERGY, DOUBLE_SHIELD,
 }
 
 @export var id: StringName = &""
@@ -13,7 +13,7 @@ enum Effect {
 @export var effect: Effect = Effect.SHIELD
 ## Duration in seconds (for the shield, max time before expiring).
 @export var duration: float = 10.0
-## Effect value: shield hits, multiplier, time scale...
+## Effect value: shield percent, multiplier, time scale...
 @export var value: float = 2.0
 @export var color: Color = Color(0.9, 0.8, 0.2)
 ## Procedural icon drawing.
