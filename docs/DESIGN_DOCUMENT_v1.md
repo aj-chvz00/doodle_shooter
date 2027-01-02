@@ -128,6 +128,8 @@ Goal: about 40 weapons, spread across settings.
 **\[DECIDED\]**
 
 - Enemies have no fixed positions: they appear as you advance through the setting.
+- Enemies keep coming toward the player to attack: pressure is constant and the number of enemies per level is not fixed. **\[DECIDED\]**
+- A spawn director controls how many, when and where: difficulty budget, peaks and short breathers, a cap on living enemies for mobile. **\[PROPOSAL\]**
 - **Rampage zones:** you cannot advance until you clear a zone where enemies keep appearing for a certain time.
 - If the player backtracks on the map they may find enemies.
 
@@ -143,6 +145,13 @@ Goal: about 40 weapons, spread across settings.
 - Unique special weapon, their own attack and movement patterns, different projectile types and different ways to defeat them. They can include mechanics beyond shooting (RPG style).
 - They attack with their normal weapon and also with bullet hell patterns like the drones.
 - First boss already designed: Anton Chigurr (parody; a heads or tails coin decides the pattern).
+
+### 6.5 Enemy behavior (AI)
+
+- Once active, enemies chase the player even without line of sight. **\[PROPOSAL\]**
+- Ground enemies jump low obstacles and pits (simple raycast probes, no complex navigation). **\[PROPOSAL\]**
+- Archetypes: rusher, shooter, flanker, sniper, grenadier, flyer, kamikaze. **\[PROPOSAL\]**
+- Limited number of simultaneous attackers. **\[PROPOSAL\]**
 
 ## 7. Obstacles
 

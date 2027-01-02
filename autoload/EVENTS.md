@@ -12,21 +12,41 @@ statistics will be built on these signals, so every mechanic emits its events fr
 - Renaming or removing a signal is a CONTRACT CHANGE and must be declared.
 - The session that implements a signal moves it from "Planned" to "Implemented".
 
+<<<<<<< HEAD
 ## Implemented (commit faae18e + session 1)
 | Group | Signals |
 | --- | --- |
 | Screens | `screen_requested`, `back_requested` |
 | Player | `player_health_changed`, `player_shield_changed(current, maximum)` (current can reach 200 with the purple layer; maximum stays 100), `player_energy_changed`, `player_damaged(amount)`, `player_died`, `touch_aim_changed` |
 | Player (session 1) | `player_hit(amount, source_kind)`, `player_jumped`, `player_propelled(level)`, `dash_used(stage)`, `bullet_dodged_with_dash`, `lives_changed(lives)`, `life_lost(lives_left)`, `player_respawn_requested`, `player_respawned(world_position)` |
+=======
+## Implemented (commit faae18e)
+| Group | Signals |
+| --- | --- |
+| Screens | `screen_requested`, `back_requested` |
+| Player | `player_health_changed`, `player_shield_changed`, `player_energy_changed`, `player_damaged(amount)`, `player_died`, `touch_aim_changed` |
+>>>>>>> ea74af0683a49ed01fdb846223e7611e2b15a935
 | Weapons | `weapon_changed`, `weapon_inventory_changed`, `ammo_changed`, `reload_started` |
 | Vehicles | `vehicle_entered`, `vehicle_exited`, `vehicle_health_changed` |
 | Economy and powerups | `coin_collected`, `coins_changed`, `powerup_started`, `powerup_tick`, `powerup_ended` |
 | Combat | `enemy_killed(data, position)`, `boss_spawned`, `boss_health_changed`, `boss_phase_changed`, `boss_dialogue`, `boss_defeated`, `drop_requested`, `camera_shake_requested`, `time_scale_requested` |
+<<<<<<< HEAD
 | Level and system | `level_started`, `level_progress_changed`, `level_completed`, `game_over`, `pause_changed`, `settings_changed` |
+=======
+| Level and system | `level_started`, `level_progress_changed`, `checkpoint_reached` (removed in session 1), `level_completed`, `game_over`, `pause_changed`, `settings_changed` |
+>>>>>>> ea74af0683a49ed01fdb846223e7611e2b15a935
 
 ## Planned (names are a proposal; the owning session may refine them)
 | Signal | Parameters | Emitted when | Session |
 | --- | --- | --- | --- |
+<<<<<<< HEAD
+=======
+| `player_hit` | amount, source_kind | the player takes damage (adds the source to `player_damaged`) | 1 |
+| `lives_changed` / `life_lost` | lives / lives_left | the counter changes / a life is lost | 1 |
+| `player_jumped` / `player_propelled` | - | jump / double jump | 1 |
+| `dash_used` | stage | the dash is used | 1 |
+| `bullet_dodged_with_dash` | - | a projectile is avoided thanks to dash invulnerability | 1 |
+>>>>>>> ea74af0683a49ed01fdb846223e7611e2b15a935
 | `damage_dealt` | amount, target_kind, weapon_id, was_critical | the player or its vehicle deals damage | 2 |
 | `critical_hit` | position | a critical hit lands | 2 |
 | `enemy_defeated` | enemy_id, position, weapon_id, was_critical | an enemy dies (adds fields to `enemy_killed`) | 2 |
@@ -41,6 +61,7 @@ statistics will be built on these signals, so every mechanic emits its events fr
 | `gem_collected` | kind, value | a gem is picked up | 8 |
 | `combo_changed` | value | the combo multiplier changes | 8 |
 | `powerup_collected` | id, rarity | a powerup is picked up | 8 |
+<<<<<<< HEAD
 
 ## Session 1 details
 | Signal | Parameters | Emitted when |
@@ -66,3 +87,5 @@ statistics will be built on these signals, so every mechanic emits its events fr
 - Powerup `double_jump` replaced by `infinite_energy` (`PowerupData.Effect.DOUBLE_JUMP` -> `INFINITE_ENERGY`); new `double_shield`.
 - `Player.double_jump_enabled` removed (propulsion comes from `PlayerStats.propulsion_level`).
 - Shield is in percent (cap 100, `player_shield_changed` current can reach 200).
+=======
+>>>>>>> ea74af0683a49ed01fdb846223e7611e2b15a935
